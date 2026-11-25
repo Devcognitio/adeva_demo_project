@@ -10,3 +10,6 @@ ios/Pods/
 android/.gradle/
 android/app/build/
 android/local.properties
+
+# Reportes generados (make static-analysis, adeva-tech-debt)
+reports/
