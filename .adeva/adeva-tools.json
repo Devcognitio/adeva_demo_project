@@ -1,0 +1,12 @@
+{
+  "_comment": "Configuración de herramientas ADEVA de este proyecto (se conserva al reinstalar). El catálogo de capacidades lo mantiene el kit en adeva-capabilities.json. provider: auto | adeva-cli | mcp | manual. suites: pon false para no usar una suite aunque esté conectada. Ver .adeva/adeva-tools.md.",
+  "version": "2.0.0",
+  "provider": "auto",
+  "resolution_order": ["adeva-cli", "mcp", "manual"],
+  "language": "es",
+  "suites": {
+    "qa": true,
+    "dev": true,
+    "devsecops": true
+  }
+}

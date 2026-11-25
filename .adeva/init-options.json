@@ -1,0 +1,8 @@
+{
+    "kit": "adeva-sdd",
+    "version": "0.5.0",
+    "agents": ["claude"],
+    "commands_dir": "",
+    "installer": "install.sh",
+    "installed": "2026-11-25"
+}
