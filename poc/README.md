@@ -21,8 +21,17 @@ SYSTEM_CONTEXT ni casos aprobados? Se compara después con la misma PoC sobre
 2. Web: `npx serve frontend -l 8080` y pedirle a Claude Code que ejecute
    `poc/web/TC-BASE-01.plan.md` **con Playwright MCP** siguiendo sus reglas (o con
    `adeva-functional-automation` en modo execute, pasando el plan).
-3. Móvil: `cd mobile && npx expo run:android` (dev build; `appId` = `com.anonymous.mobile`)
-   y luego `maestro test poc/mobile/flows/registro-base.yaml`.
+3. Móvil (`appId` = `com.anonymous.mobile`), build **release** para no depender de Metro:
+   - Entorno: `JAVA_HOME` (JDK 17), `ANDROID_HOME` y en el `PATH` `platform-tools`,
+     `emulator` y `~/.maestro/bin`. Emulador arm64 encendido (p. ej. `emulator -avd <avd>`).
+   - Primer build: `cd mobile && npx expo run:android --variant release --no-bundler`
+     (genera `mobile/android/`, ignorado por git).
+   - El release bloquea HTTP en claro y la app llama a `http://10.0.2.2:3000`: añadir
+     `android:usesCleartextTraffic="true"` al `<application>` de
+     `mobile/android/app/src/main/AndroidManifest.xml` y reinstalar.
+   - Reinstalar (tras el ajuste o al cambiar de rama, porque cambia `App.js`):
+     `cd mobile/android && ./gradlew app:installRelease -PreactNativeArchitectures=arm64-v8a`.
+   - Ejecutar desde la raíz: `maestro test poc/mobile/flows/registro-base.yaml`.
 4. Repetir en cada rama (`git checkout poc-heal-main-caso-a`, etc.). En cada caso,
    pedir clasificación (healed-in-run / healable / defect) y propuesta en `poc/proposals/`.
 5. Validar cada propuesta: `poc/check-heal-scope.sh poc-heal-main`.

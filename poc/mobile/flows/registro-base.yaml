@@ -13,14 +13,20 @@ appId: com.anonymous.mobile
 - tapOn: "Mínimo 6 caracteres"
 - inputRandomText:
     length: 10
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Ej: es, mx, ar, co, cl, pe"
 - tapOn: "Ej: es, mx, ar, co, cl, pe"
 - inputText: "co"
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Femenino"
 - tapOn: "Femenino"
 - scrollUntilVisible:
     element: "Acepto los términos y condiciones.*"
 - tapOn:
     leftOf: "Acepto los términos y condiciones.*"
+    below: "Escriba aquí..."
 - scrollUntilVisible:
     element: "Registrarse"
 - tapOn: "Registrarse"
