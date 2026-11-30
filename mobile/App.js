@@ -185,8 +185,12 @@ export default function App() {
                 <Text style={{marginLeft: 10, color: '#555', fontWeight: 'bold'}}>Acepto los términos y condiciones *</Text>
             </View>
 
+            <TouchableOpacity style={styles.btn} onPress={() => Alert.alert('Recordatorio', 'Te avisaremos más tarde.')}>
+              <Text style={styles.btnText}>Crear cuenta más tarde</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity style={styles.btn} onPress={handleRegister}>
-              <Text style={styles.btnText}>Registrarse</Text>
+              <Text style={styles.btnText}>Crear cuenta</Text>
             </TouchableOpacity>
           </View>
         ) : (
