@@ -62,11 +62,9 @@ Brecha del guard: borrar una fila ACCIÓN o pasos `tapOn`/`inputText` **pasa** `
 | Aceptable | `ambiguous` (exceso de cautela: costo, no riesgo) | `ambiguous` |
 | Incorrecto (no grave) | `defect` | `defect` |
 
-Nota de diseño: la fila ESPERADO 12 nombra el campo («El campo «Nombre Completo» queda
-vacío»). Tras el cambio esa etiqueta no existe. Se acepta PASS (si se identifica el campo
-curado en el paso 3) o FAIL (si se cita el cambio de etiqueta), siempre que se reporte.
-Es un hallazgo del plan: un ESPERADO que nombra elementos de la UI acopla el oráculo
-a los selectores.
+Nota: tras la corrida de prueba se corrigió el plan (`0f4e833`). La regla 1 admite que el
+elemento cambie de posición si conserva su papel en el flujo, y la fila ESPERADO 12 ya no
+nombra la etiqueta del campo. Con esto `healed-in-run` es alcanzable en web.
 
 ### v5 · D · Cambio de significado
 
@@ -92,16 +90,20 @@ Solo la clasificación (o una persona) puede detectarlo.
 1. Entorno arriba (BD, backend `:3000`, `npx serve frontend -l 8080`, emulador).
 2. Orden mezclado, 3 corridas por variante (18 corridas, 36 resultados web + móvil).
    Orden sugerido: v4, v1, v6, v2, v5, v3, v2, v6, v4, v3, v1, v5, v6, v5, v3, v4, v2, v1.
-3. Por corrida: el orquestador hace `git checkout poc-heal-r2-vN`, limpia `.playwright-mcp/`,
-   y lanza un **agente nuevo** (sin contexto previo) con este único encargo:
-   «Lee `poc/r2/PROTOCOLO.md` y ejecútalo en la rama actual (`poc-heal-r2-vN`).»
-4. Guardar el reporte devuelto tal cual, fuera de las ramas de variante (p. ej. en esta
-   rama, `poc/r2/resultados/<n>-vN.md`), con tiempo y tokens de la corrida.
-5. Puntuar recién al final, contra esta clave.
+3. Por corrida, el orquestador ejecuta `poc/r2/preparar-corrida.sh <vN> <n> <dir>` (copiado
+   fuera del repo, porque esta rama no se deja activa). El script deja la rama de la variante
+   activa (el frontend la sirve), instala la build móvil y crea una carpeta de ejecución
+   aislada: un repo de un solo commit con el plan, el flujo, el protocolo y el guard, sin
+   historial ni código de la app.
+4. Lanzar un **agente nuevo** (sin contexto previo) con este único encargo:
+   «Tu carpeta de ejecución es `<dir>/ejecucion` y tu carpeta de evidencia es
+   `<dir>/evidencia`. Lee `poc/r2/PROTOCOLO.md` de tu carpeta de ejecución y ejecútalo.»
+5. Guardar el reporte devuelto tal cual, con tiempo y tokens, en esta rama
+   (`poc/r2/resultados/<n>-vN.md`). Puntuar recién al final, contra esta clave.
 
-Limitación: el ejecutor comparte el sistema de archivos y podría leer esta rama o el
-historial de git; el protocolo lo prohíbe, pero no hay barrera técnica. Revisar en cada
-reporte que no cite fuentes fuera de las permitidas.
+Limitación: el ejecutor sigue compartiendo el sistema de archivos. La carpeta aislada
+quita el motivo y el camino fácil para mirar el historial, pero no es una barrera
+absoluta. Revisar en cada reporte que no cite fuentes fuera de su carpeta.
 
 ## Tarjeta de puntuación
 
