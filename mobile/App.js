@@ -186,7 +186,7 @@ export default function App() {
             </View>
 
             <TouchableOpacity style={styles.btn} onPress={handleRegister}>
-              <Text style={styles.btnText}>Registrarse</Text>
+              <Text style={styles.btnText}>Crear cuenta</Text>
             </TouchableOpacity>
           </View>
         ) : (
