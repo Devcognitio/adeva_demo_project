@@ -35,7 +35,7 @@ export default function App() {
   const API_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000/api' : 'http://localhost:3000/api';
 
   const handleRegister = async () => {
-    if (!fullName || !email || !password || !country || !gender || !terms) {
+    if (!fullName || !email || !password || !gender || !terms) {
       Alert.alert('Error', 'Por favor complete todos los campos obligatorios y acepte los términos.');
       return;
     }
@@ -156,9 +156,6 @@ export default function App() {
             
             <Text style={styles.label}>Edad</Text>
             <TextInput style={styles.input} value={age} onChangeText={setAge} placeholder="18" keyboardType="numeric" />
-            
-            <Text style={styles.label}>País *</Text>
-            <TextInput style={styles.input} value={country} onChangeText={setCountry} placeholder="Ej: es, mx, ar, co, cl, pe" />
             
             <Text style={styles.label}>Género *</Text>
             <View style={styles.rowGroup}>
