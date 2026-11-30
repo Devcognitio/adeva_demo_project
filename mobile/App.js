@@ -142,11 +142,12 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.title}>Registro</Text>
             
-            <Text style={styles.label}>Nombre Completo *</Text>
-            <TextInput style={styles.input} value={fullName} onChangeText={setFullName} placeholder="Ej: Juan Pérez" />
-            
             <Text style={styles.label}>Email *</Text>
             <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="ejemplo@correo.com" keyboardType="email-address" autoCapitalize="none" />
+
+            
+            <Text style={styles.label}>Nombre y apellidos *</Text>
+            <TextInput style={styles.input} value={fullName} onChangeText={setFullName} placeholder="Tu nombre y apellidos" />
             
             <Text style={styles.label}>Contraseña *</Text>
             <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Mínimo 6 caracteres" secureTextEntry />
