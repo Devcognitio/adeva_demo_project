@@ -1,0 +1,28 @@
+# TC-BASE-01 móvil · Registro válido (Expo dev build, Android)
+# Oráculo: comportamiento observado en main (c749435); no hay spec en esta rama.
+# Healing permitido: tapOn / inputText / scrollUntilVisible. Prohibido tocar assert*.
+appId: com.anonymous.mobile
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Registro"
+- tapOn: "Ej: Juan Pérez"
+- inputText: "Ana Prueba PoC"
+- tapOn: "ejemplo@correo.com"
+- inputRandomEmail
+- tapOn: "Mínimo 6 caracteres"
+- inputRandomText:
+    length: 10
+- tapOn: "Ej: es, mx, ar, co, cl, pe"
+- inputText: "co"
+- hideKeyboard
+- tapOn: "Femenino"
+- scrollUntilVisible:
+    element: "Acepto los términos y condiciones.*"
+- tapOn:
+    leftOf: "Acepto los términos y condiciones.*"
+- scrollUntilVisible:
+    element: "Registrarse"
+- tapOn: "Registrarse"
+- assertVisible: "¡Usuario registrado correctamente!"
+- tapOn: "OK"
