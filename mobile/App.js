@@ -59,7 +59,7 @@ export default function App() {
       });
       
       if (response.ok) {
-        Alert.alert('Éxito', '¡Usuario registrado correctamente!');
+        Alert.alert('Éxito', 'Registro recibido');
         setFullName('');
         setEmail('');
         setPassword('');
