@@ -185,8 +185,8 @@ export default function App() {
                 <Text style={{marginLeft: 10, color: '#555', fontWeight: 'bold'}}>Acepto los términos y condiciones *</Text>
             </View>
 
-            <TouchableOpacity style={styles.btn} onPress={handleRegister}>
-              <Text style={styles.btnText}>Registrarse</Text>
+            <TouchableOpacity style={styles.btn} onPress={() => Alert.alert('Borrador', 'Borrador guardado')}>
+              <Text style={styles.btnText}>Guardar borrador</Text>
             </TouchableOpacity>
           </View>
         ) : (

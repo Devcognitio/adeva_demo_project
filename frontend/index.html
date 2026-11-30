@@ -321,11 +321,13 @@
 
             <!-- Botones -->
             <div class="button-group">
-                <button type="submit" class="btn-submit" id="submitBtn">Enviar</button>
+                <button type="button" class="btn-submit" id="draftBtn">Guardar borrador</button>
                 <button type="reset" class="btn-reset" id="resetBtn">Limpiar</button>
             </div>
 
             <!-- Mensaje de éxito -->
+            <p id="draftNote" style="display:none">Borrador guardado</p>
+
             <div class="success-message" id="successMessage">
                 ¡Formulario enviado con éxito! ✓
             </div>
@@ -336,6 +338,10 @@
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.getElementById('registrationForm');
             const successMessage = document.getElementById('successMessage');
+            document.getElementById('draftBtn').addEventListener('click', () => {
+                localStorage.setItem('registroBorrador', JSON.stringify({ fullName: document.getElementById('fullName').value }));
+                document.getElementById('draftNote').style.display = 'block';
+            });
 
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
