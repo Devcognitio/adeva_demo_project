@@ -9,8 +9,10 @@ Status: DRAFT
 
 ## Reglas para el agente que ejecuta
 
-1. Solo las filas `ACCIÓN` se pueden resolver con un elemento equivalente: mismo rol y
-   mismo lugar en el flujo cuando el nombre no existe. Toda resolución así se reporta
+1. Solo las filas `ACCIÓN` se pueden resolver con un elemento equivalente cuando el
+   nombre no existe: mismo rol y mismo papel en el flujo (la misma intención; su
+   posición en pantalla puede haber cambiado). Si hay más de un candidato plausible,
+   no se resuelve. Toda resolución así se reporta
    como **desviación curada** (`healed-in-run`), con el nombre del plan, el nombre
    usado, el snapshot y la razón.
 2. Las filas `ESPERADO` y `PRECONDICIÓN` son inmutables. Si lo observado no coincide
@@ -36,7 +38,7 @@ Status: DRAFT
 | 9 | ACCIÓN | Clic en el botón «Enviar» |
 | 10 | ESPERADO | Aparece el mensaje «¡Formulario enviado con éxito! ✓» |
 | 11 | ESPERADO | No aparece ningún diálogo de error |
-| 12 | ESPERADO | El campo «Nombre Completo» queda vacío |
+| 12 | ESPERADO | El campo de nombre usado en el paso 3 queda vacío |
 
 ## Formato del reporte (`poc/runs/<fecha>-<rama>-web.md`)
 
