@@ -223,5 +223,4 @@ Adeva Test App (`adeva-demo-project`): aplicación de demostración para probar 
 
 ## Context Conflicts
 <!-- owner: shared -->
-- **Business Rules:** la constitución (Puertas de calidad) exige cubrir "100 % de las reglas de negocio de `contexts/SYSTEM_CONTEXT.md` §5". Con el esquema 2.1 las secciones ya no se numeran: las reglas están en `## Business Rules` (BR-01 a BR-09). Status: needs review (enmendar la referencia en la constitución).
 - **Version Control:** la constitución (Idioma) pide mensajes de commit en inglés; el historial (`git log`) los tiene en español con tipos de Conventional Commits. Status: needs review.

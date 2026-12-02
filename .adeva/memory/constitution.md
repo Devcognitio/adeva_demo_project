@@ -1,12 +1,13 @@
 <!--
 Sync Impact Report
-- Versión: 0.0.0 (plantilla sin ratificar) → 1.0.0 (primera ratificación)
-- Principios modificados: ninguno (I a VI y X se mantienen sin cambios)
-- Principios agregados: VII. Stack fijo · VIII. Arquitectura por capas · IX. Seguridad y datos sensibles
-- Secciones completadas: Puertas de calidad (build, tests, cobertura 80 % líneas / 70 % ramas, code review ≥ 80/100), Criterio de salida (máximo 3 rondas), Idioma
-- Plantillas que requieren revisión: ninguna (.adeva/templates/ toma los valores de esta constitución sin fijarlos)
-- Specs abiertas que requieren revisión: ninguna (specs/ sin specs)
-- Contexto del sistema: contexts/SYSTEM_CONTEXT.md generado con ADEVA QA (qa.system-context)
+- Versión: 1.0.0 → 1.0.1 (PATCH: corrección de una referencia y de tokens canónicos; ningún principio cambia)
+- Motivo: `contexts/SYSTEM_CONTEXT.md` pasó al esquema 2.1, que no numera las secciones; la puerta de cobertura citaba "§5", que ya no existe. Con ADEVA SDD 0.6.2 (sin alias) los marcadores de la constitución deben ir en inglés canónico.
+- Principios modificados: ninguno
+- Secciones modificadas: Puertas de calidad (la cobertura de reglas de negocio apunta a `## Business Rules` / `BR-xx`; severidades `Critical`/`Medium` y `not-run: not-in-plan` canónicos), Criterio de salida (severidades `Critical`/`High`/`Medium` canónicas), pie (`Version`/`Ratified`/`Last amended`)
+- Secciones agregadas o eliminadas: ninguna
+- Plantillas que requieren revisión: ninguna (`.adeva/templates/` no cita secciones numeradas del contexto)
+- Specs abiertas que requieren revisión: specs/001-validar-registro-usuarios/plan.md (§7 Cobertura cita "reglas de §5 del contexto"; debe decir `## Business Rules`, BR-09)
+- Contexto del sistema: contexts/SYSTEM_CONTEXT.md (esquema 2.1); se cierra su conflicto de contexto sobre Business Rules
 -->
 
 # Constitución — Adeva Test App (adeva-demo-project)
@@ -50,18 +51,18 @@ Se elige la solución más simple que cumpla la spec. Nada de abstracciones espe
 ## Puertas de calidad
 - Build: `npm ci` sin errores en cada componente tocado (`backend`, `frontend`, `mobile`) y la API arranca con `npm start`.
 - Tests: `npm test` del backend en verde con el test runner nativo de Node (`node:test`, sin dependencias nuevas); el script actual que no ejecuta pruebas se reemplaza en la primera spec que toque el backend.
-- Cobertura mínima de 80 % de líneas y 70 % de ramas sobre los archivos de `backend/src` que toca la spec, y 100 % de las reglas de negocio de `contexts/SYSTEM_CONTEXT.md` §5 afectadas, medida con `node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70` y aplicada como puerta automática (la ejecución falla por debajo del umbral).
+- Cobertura mínima de 80 % de líneas y 70 % de ramas sobre los archivos de `backend/src` que toca la spec, y 100 % de las reglas de negocio afectadas de la sección `## Business Rules` de `contexts/SYSTEM_CONTEXT.md` (identificadas como `BR-xx`), medida con `node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70` y aplicada como puerta automática (la ejecución falla por debajo del umbral).
   - La cobertura mide código ejecutado, no rangos del dominio: la cobertura de ramas no garantiza que se haya probado cada operando de una condición compuesta (cobertura de condición/decisión) ni los extremos de los datos. Eso lo cubren los valores límite y, cuando la spec lo pide, las pruebas diferenciales o por propiedades.
 - Code review ADEVA con puntaje ≥ 80/100, hecho por un revisor distinto del autor (subagente sin historial, otra sesión, otro modelo o persona).
-- Puerta de seguridad: sin `BLOCK` del security gate de ADEVA DevSecOps (`BLOCK` cuenta como hallazgo Crítico y `WARN` como Medio). Sin la suite DevSecOps la puerta no aplica: se registra como "no ejecutada: no incluida en el plan" y no bloquea.
+- Puerta de seguridad: sin `BLOCK` del security gate de ADEVA DevSecOps (`BLOCK` cuenta como hallazgo `Critical` y `WARN` como `Medium`). Sin la suite DevSecOps la puerta no aplica: se registra como `not-run: not-in-plan` y no bloquea.
 
 ### Criterio de salida de la validación
 Una ronda de code review aprueba solo si:
 1. El puntaje es ≥ 80/100.
-2. No queda ningún hallazgo Crítico ni Alto abierto.
-3. Cada hallazgo Medio tiene una decisión documentada: se corrige o el responsable lo acepta como limitación.
+2. No queda ningún hallazgo `Critical` ni `High` abierto.
+3. Cada hallazgo `Medium` tiene una decisión documentada: se corrige o el responsable lo acepta como limitación.
 
-Se permiten hasta 3 rondas. Al llegar al máximo, el responsable decide entre cerrar con limitaciones aceptadas, abrir un cambio o suspender la spec. Solo el responsable acepta limitaciones, y nunca una Crítica o Alta.
+Se permiten hasta 3 rondas. Al llegar al máximo, el responsable decide entre cerrar con limitaciones aceptadas, abrir un cambio o suspender la spec. Solo el responsable acepta limitaciones, y nunca una `Critical` o `High`.
 
 ## Idioma
 Español para specs, documentación, artefactos ADEVA y textos de interfaz; identificadores de código, nombres de tablas y mensajes de commit (Conventional Commits) en inglés.
@@ -76,4 +77,4 @@ Español para specs, documentación, artefactos ADEVA y textos de interfaz; iden
 - Los principios I a VI son la base ADEVA SDD y no pueden eliminarse; solo endurecerse.
 - `/adeva-plan` y `/adeva-analyze` verifican el cumplimiento; una violación sin justificar bloquea el avance.
 
-**Versión:** 1.0.0 | **Ratificada:** 2026-11-25 | **Última enmienda:** 2026-11-25
+**Version:** 1.0.1 | **Ratified:** 2026-11-25 | **Last amended:** 2026-12-02
