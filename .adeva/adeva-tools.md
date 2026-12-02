@@ -149,7 +149,7 @@ Always pass the spec's short name (`NNN-name`, for example `001-shipping-rate-ca
 
 ## Rules common to all providers
 
-- **Adeva MCP paths:** they write their artifacts under `.adeva/` (`proposals/`, `approved/`, `reports/`, `inventory/`); always use the path the tool returns. In older projects those files may be at the root (`approved/`, `proposals/`, `code-reviews/`, `adeva-reports/`): look for them there if they are not under `.adeva/`.
+- **Adeva MCP paths:** they write their artifacts under `.adeva/` (`proposals/`, `approved/`, `reports/`, `inventory/`); always use the path the tool returns. Artifacts live only under `.adeva/`; root-level `approved/`, `proposals/`, `code-reviews/` or `adeva-reports/` folders are not read.
 - **Draft first:** every approvable artifact is born in `.adeva/proposals/` and moves to `.adeva/approved/` only with the user's explicit approval (see the flow above).
 - **Publication:** when approving, ask for the target and the work item.
 - **Data:** no database insert or cleanup without manual approval.

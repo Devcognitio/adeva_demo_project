@@ -1,6 +1,6 @@
 {
     "kit": "adeva-sdd",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "agents": ["claude"],
     "commands_dir": "",
     "installer": "install.sh",

@@ -3,7 +3,7 @@
 **Rol:** QA Engineer
 **Documento evaluado:** [spec.md](spec.md)
 **Fecha:** 2026-11-25
-**Casos de prueba ADEVA (borrador):** [proposals/test-cases/001-validar-registro-usuarios.md](../../proposals/test-cases/001-validar-registro-usuarios.md) (40 casos, TC-001 a TC-040 tras la resolución; mcp · ADEVA QA, cobertura `full`)
+**Casos de prueba ADEVA (borrador):** [.adeva/proposals/test-cases/001-validar-registro-usuarios.md](../../.adeva/proposals/test-cases/001-validar-registro-usuarios.md) (40 casos, TC-001 a TC-040 tras la resolución; mcp · ADEVA QA, cobertura `full`)
 
 > Solo se detecta, no se resuelve. Las correcciones se hacen en `spec.md` después de esta revisión.
 

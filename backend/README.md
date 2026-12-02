@@ -51,7 +51,7 @@ curl -X POST -H "Content-Type: application/json" -d '{"FullName":"Jane Smith", "
 ## Non-Functional Testing (ADEVA)
 
 Se añadieron artefactos no funcionales en:
-- `proposals/non-functional/non-functional-performance-proposal.md`
+- `.adeva/proposals/non-functional/non-functional-performance-proposal.md`
 - `tests/non-functional/k6-performance.js`
 - `tests/non-functional/artillery-load.yml`
 

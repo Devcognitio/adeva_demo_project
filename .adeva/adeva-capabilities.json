@@ -1,6 +1,6 @@
 {
   "_comment": "ADEVA capability catalog. The kit maintains it and replaces it on every reinstall or update: do not edit it in the project (the project's configuration goes in adeva-tools.json). Commands ask for capabilities (qa.user-story, dev.impact-analysis, ...); this file says which tool resolves them and with which inputs. Names and parameters are aligned with the adeva-mcp-qa, adeva-mcp-dev and adeva-mcp-devsecops servers. name_input = the input that receives the spec's short name (NNN-name). manual_mode: 'equivalent' (without the suite, the agent produces the equivalent) or 'none' (without the suite it is not run: it is recorded as 'not-run: <reason>' and does not block). provider status: 'available' or 'pending'. See .adeva/adeva-tools.md.",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "providers": {
     "adeva-cli": {
       "status": "pending",
@@ -132,7 +132,7 @@
         "publish_reference",
         "approved_user_story_markdown"
       ],
-      "notes": "The server names the file with work_item_id (or requirement; since the adeva-mcp-qa fix it also accepts user_story_id as an alias); without any of them it falls into .adeva/proposals/test-cases/test-cases.md. Without a draft, it returns the template and rules: coverage_type (happy_path | edge_cases | negative | full) sets the focus of the cases and user_story_file the story the agent must read. The agent writes the draft and sends it in draft_test_case_markdown. The approved response carries publish_instructions (by artifact role, in the tracker's terms); publish through the tracker connection configured for the project (MCP, API or CLI).",
+      "notes": "The server names the file with work_item_id (or requirement); without either of them it falls into .adeva/proposals/test-cases/test-cases.md. Without a draft, it returns the template and rules: coverage_type (happy_path | edge_cases | negative | full) sets the focus of the cases and user_story_file the story the agent must read. The agent writes the draft and sends it in draft_test_case_markdown. The approved response carries publish_instructions (by artifact role, in the tracker's terms); publish through the tracker connection configured for the project (MCP, API or CLI).",
       "mcp": "adeva-test-case",
       "cli": "adeva qa test-case"
     },
