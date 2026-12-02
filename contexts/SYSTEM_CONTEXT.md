@@ -1,299 +1,227 @@
 # SYSTEM_CONTEXT.md
-## Contexto del sistema
-
-Este documento describe el **contexto funcional y las reglas de negocio** del sistema, para que desarrolladores, QA, analistas y agentes automatizados entiendan **cómo funciona el sistema y cuáles son sus reglas de negocio**.
-
-Este archivo **debe ser completado y mantenido por el equipo del proyecto**.
-
----
-
-# 1. Descripción del sistema
-
-Nombre del sistema:  
-Adeva Test App (`adeva-demo-project`)
-
-Visión general:  
-Aplicación de demostración para probar las herramientas ADEVA. Permite registrar usuarios mediante un formulario (web y móvil) y simular pagos con tarjeta. Los datos se guardan en SQL Server a través de una API REST. No procesa pagos reales: el pago es una simulación que siempre se registra como exitoso.
-
-Tipo de aplicación:  
-- Web (frontend estático HTML/CSS/JS)
-- Móvil (React Native + Expo)
-- API (REST con Node.js + Express)
-
----
-
-# 2. Dominio de negocio
-
-Dominio: demo / pruebas — registro de usuarios y pagos simulados (transacciones).
-
-Descripción del dominio:
-
-Sistema de referencia para ejercitar flujos típicos de una aplicación de consumo: alta de usuarios con datos de perfil (país, género, intereses, aceptación de términos) y registro de pagos con tarjeta. Su propósito es servir de objetivo para pruebas funcionales, no funcionales y de seguridad; no tiene usuarios reales ni dinero real.
-
----
-
-# 3. Actores del sistema
-
-### Actor 1
-Nombre:  
-Usuario final
-
-Descripción:  
-Persona que usa el formulario web o la app móvil para registrarse y para hacer un pago simulado.
-
-Permisos principales:
-- Registrarse completando el formulario de registro.
-- Realizar un pago simulado ingresando monto y número de tarjeta.
-
----
-
-### Actor 2
-Nombre:  
-Cliente de la API
-
-Descripción:  
-Cualquier cliente HTTP (frontend web, app móvil, `curl`, herramientas de prueba) que consume la API REST directamente. No hay autenticación: cualquier cliente con acceso a la red puede usar todos los endpoints.
-
-Permisos principales:
-- Listar todos los usuarios (`GET /api/users`).
-- Crear usuarios (`POST /api/users`).
-- Crear transacciones (`POST /api/transactions`).
-- Consultar los endpoints disponibles (`GET /`).
-
----
-
-### Actor 3
-Nombre:  
-Base de datos SQL Server
-
-Descripción:  
-Sistema de persistencia (`AdevaDemoDB`) que guarda usuarios y transacciones y aplica las restricciones de integridad (unicidad de email, campos obligatorios).
-
----
-
-# 4. Funcionalidades principales
-
-### Funcionalidad 1
-
-Nombre:  
-Registro de usuarios
-
-Descripción:  
-El usuario completa el formulario con nombre completo, email, contraseña, teléfono, edad, país, género, intereses, comentarios y aceptación de términos. El cliente valida los campos y envía `POST /api/users`; la API guarda el usuario y devuelve el registro creado (incluido su `Id` y `CreatedAt`).
-
-Actores involucrados:
-- Usuario final
-- Cliente de la API
-- Base de datos SQL Server
-
----
-
-### Funcionalidad 2
-
-Nombre:  
-Listado de usuarios
-
-Descripción:  
-`GET /api/users` devuelve todos los usuarios registrados con todos sus campos.
-
-Actores involucrados:
-- Cliente de la API
-
----
-
-### Funcionalidad 3
-
-Nombre:  
-Pago simulado
-
-Descripción:  
-El usuario ingresa un monto y un número de tarjeta (página web `transaction.html` o pestaña de transacción de la app móvil). El cliente envía `POST /api/transactions`; la API guarda el monto y los últimos 4 dígitos de la tarjeta con estado `Success` y devuelve la transacción creada.
-
-Actores involucrados:
-- Usuario final
-- Cliente de la API
-- Base de datos SQL Server
-
----
-
-### Funcionalidad 4
-
-Nombre:  
-Descubrimiento de endpoints
-
-Descripción:  
-`GET /` devuelve un mensaje de bienvenida y la lista de endpoints de la API.
-
-Actores involucrados:
-- Cliente de la API
-
----
-
-# 5. Reglas de negocio
-
-### Regla 1
-Descripción:  
-El email de un usuario es único. Registrar un email existente falla (restricción `UNIQUE` en `Users.Email`).
-
----
-
-### Regla 2
-Descripción:  
-Nombre completo, email, contraseña, país y género son obligatorios para registrar un usuario (columnas `NOT NULL`).
-
----
-
-### Regla 3
-Descripción:  
-El formulario web valida antes de enviar: nombre de al menos 3 caracteres, email con formato válido, contraseña de al menos 6 caracteres y país seleccionado.
-
----
-
-### Regla 4
-Descripción:  
-La API acepta los campos del usuario en camelCase o PascalCase (`fullName` o `FullName`, `email` o `Email`, etc.).
-
----
-
-### Regla 5
-Descripción:  
-Los intereses se reciben como arreglo o como texto y se guardan como texto separado por comas.
-
----
-
-### Regla 6
-Descripción:  
-La aceptación de términos solo se considera verdadera si se envía `true`, `"true"` o `1`; cualquier otro valor se guarda como falso.
-
----
-
-### Regla 7
-Descripción:  
-En un pago solo se guardan los últimos 4 dígitos de la tarjeta; si no se envía tarjeta se guarda `0000`. Un monto no numérico se guarda como `0`.
-
----
-
-### Regla 8
-Descripción:  
-Todo pago se registra con estado `Success`: no hay pasarela de pago ni rechazo de transacciones.
-
----
-
-# 6. Estados del sistema
-
-### Entidad
-
-Nombre:  
-Transacción (`Transactions`)
-
-Estados posibles:
-
-- `Success`
-
-Transiciones:
-
-La transacción se crea directamente en estado `Success` y no cambia de estado. No existen estados pendiente, rechazado ni cancelado.
-
----
-
-### Entidad
-
-Nombre:  
-Usuario (`Users`)
-
-Estados posibles:
-
-- Registrado
-
-Transiciones:
-
-El usuario queda registrado al crearse. No hay activación, bloqueo ni eliminación.
-
----
-
-# 7. Integraciones externas
-
-### Integración 1
-
-Nombre:  
-SQL Server 2022
-
-Tipo:  
-- Proveedor (base de datos en contenedor Docker `mcr.microsoft.com/mssql/server:2022-latest`)
-
-Descripción:  
-Persistencia de usuarios y transacciones en la base `AdevaDemoDB`, accedida desde la API con el driver `mssql`. El esquema y los datos semilla se crean con `database/init.sql`.
-
----
-
-### Integración 2
-
-Nombre:  
-Pasarela de pagos
-
-Descripción:  
-No existe. El pago es simulado; no hay servicios de terceros integrados.
-
----
-
-# 8. Arquitectura del sistema
-
-Componentes principales:
-
-- Frontend web: páginas estáticas `index.html` (registro) y `transaction.html` (pago) con JavaScript vanilla.
-- App móvil: React Native 0.86 + Expo SDK 57, un único `App.js` con pestañas Registro y Transacción.
-- Backend: API REST en Node.js + Express 5 (`backend/src`: `index.js`, `routes.js`, `db.js`).
-- Base de datos: SQL Server 2022 en Docker Compose.
-
-Descripción:
-
-El frontend web y la app móvil llaman por HTTP a la API REST (puerto `PORT`, por defecto 3000, con CORS abierto). La API usa un pool de conexiones `mssql` configurado por variables de entorno y ejecuta consultas parametrizadas contra SQL Server.
-
----
-
-# 9. Flujo principal del sistema
-
-Registro:
-
-usuario abre el formulario de registro (web o móvil)  
-↓  
-completa sus datos y envía  
-↓  
-el cliente valida los campos  
-↓  
-`POST /api/users`  
-↓  
-la API normaliza los campos (camelCase/PascalCase, intereses, términos) e inserta en `Users`  
-↓  
-devuelve `201` con el usuario creado, o `500` con el mensaje de error (por ejemplo, email duplicado)
-
-Pago simulado:
-
-usuario abre la pantalla de pago (web o móvil)  
-↓  
-ingresa monto y número de tarjeta  
-↓  
-`POST /api/transactions`  
-↓  
-la API guarda monto, últimos 4 dígitos y estado `Success` en `Transactions`  
-↓  
-devuelve `201` con la transacción creada
-
----
-
-# 10. Restricciones del sistema
-
-- Los endpoints no tienen autenticación ni autorización.
+<!-- adeva-system-context-schema: 2.1 -->
+<!-- Generated by: adeva-dev-system-context -->
+<!-- Last updated: 2026-12-02 -->
+<!-- Repository revision: 86e5e91 -->
+<!-- Provenance levels: explicit | observed | inferred | unknown -->
+<!-- Section owners: dev | qa | shared -->
+
+## System Description
+<!-- owner: shared -->
+<!-- provenance: explicit -->
+Adeva Test App (`adeva-demo-project`): aplicación de demostración para probar las herramientas ADEVA. Permite registrar usuarios mediante un formulario (web y móvil) y simular pagos con tarjeta. Los datos se guardan en SQL Server a través de una API REST. No procesa pagos reales: el pago es una simulación que siempre se registra como exitoso. Tipo de aplicación: web (frontend estático HTML/CSS/JS), móvil (React Native + Expo) y API REST (Node.js + Express).
+
+## Business Domain
+<!-- owner: shared -->
+<!-- provenance: explicit -->
+**Domain:** demo / pruebas — registro de usuarios y pagos simulados (transacciones).
+**Context:** sistema de referencia para ejercitar flujos típicos de una aplicación de consumo: alta de usuarios con datos de perfil (país, género, intereses, aceptación de términos) y registro de pagos con tarjeta. Su propósito es servir de objetivo para pruebas funcionales, no funcionales y de seguridad; no tiene usuarios reales ni dinero real.
+
+## Actors
+<!-- owner: qa -->
+<!-- provenance: observed -->
+
+### Usuario final
+- **Description:** persona que usa el formulario web o la app móvil para registrarse y para hacer un pago simulado.
+- **Permissions:**
+  - Registrarse completando el formulario de registro.
+  - Realizar un pago simulado ingresando monto y número de tarjeta.
+
+### Cliente de la API
+- **Description:** cualquier cliente HTTP (frontend web, app móvil, `curl`, herramientas de prueba) que consume la API REST directamente. No hay autenticación: cualquier cliente con acceso a la red puede usar todos los endpoints.
+- **Permissions:**
+  - Listar todos los usuarios (`GET /api/users`), con todos sus campos.
+  - Crear usuarios (`POST /api/users`).
+  - Crear transacciones (`POST /api/transactions`).
+  - Consultar el mensaje de bienvenida y la lista de endpoints (`GET /`).
+
+## Main Features
+<!-- owner: shared -->
+<!-- provenance: observed -->
+1. Registro de usuarios: el usuario completa nombre completo, email, contraseña, teléfono, edad, país, género, intereses, comentarios y aceptación de términos; el cliente valida algunos campos y envía `POST /api/users`; la API guarda el usuario y devuelve el registro creado (incluidos `Id` y `CreatedAt`).
+2. Listado de usuarios: `GET /api/users` devuelve todos los usuarios registrados con todos sus campos.
+3. Pago simulado: el usuario ingresa monto y número de tarjeta (página web `transaction.html` o pestaña de transacción de la app móvil); `POST /api/transactions` guarda el monto y los últimos 4 dígitos de la tarjeta con estado `Success` y devuelve la transacción creada.
+4. Descubrimiento de endpoints: `GET /` devuelve un mensaje de bienvenida y una lista de endpoints.
+
+## Business Rules
+<!-- owner: qa -->
+<!-- source: behavior observed in code (backend/src/routes.js, database/init.sql, frontend/index.html, mobile/App.js); specification specs/001-validar-registro-usuarios/spec.md (BR-09) -->
+
+### BR-01: Email único
+<!-- provenance: observed -->
+- **Rule:** el email de un usuario es único; registrar un email existente falla por la restricción `UNIQUE` de `Users.Email`. La intercalación por defecto del contenedor (`SQL_Latin1_General_CP1_CI_AS`) compara sin distinguir mayúsculas.
+- **Example:** con `semilla1@example.com` registrado, `POST /api/users` con `Semilla1@Example.com` responde `500` con el mensaje de la base de datos.
+
+### BR-02: Datos obligatorios del usuario
+<!-- provenance: observed -->
+- **Rule:** nombre completo, email, contraseña, país y género son obligatorios (columnas `NOT NULL`). La API reemplaza un dato faltante por texto vacío, así que la base acepta valores vacíos.
+- **Example:** `POST /api/users` con solo `{"FullName":"Jane Smith","Email":"jane@example.com"}` crea un usuario con contraseña, país y género vacíos.
+
+### BR-03: Validación en los clientes
+<!-- provenance: observed -->
+- **Rule:** el formulario web (script inline de `frontend/index.html`) valida antes de enviar: nombre de al menos 3 caracteres, email con formato válido, contraseña de al menos 6 caracteres, país y género seleccionados. La app móvil solo verifica que nombre, email, contraseña, país y género no estén vacíos y que se acepten los términos. La API no valida.
+- **Example:** desde la web, una contraseña de 5 caracteres no se envía; desde la app móvil o con `curl`, sí se guarda.
+
+### BR-04: Nombres de campo en camelCase o PascalCase
+<!-- provenance: observed -->
+- **Rule:** la API acepta los campos del usuario en camelCase o PascalCase (`fullName` o `FullName`, `email` o `Email`, etc.).
+- **Example:** `{"fullName":"Ana"}` y `{"FullName":"Ana"}` guardan el mismo nombre.
+
+### BR-05: Intereses como texto
+<!-- provenance: observed -->
+- **Rule:** los intereses se reciben como arreglo o como texto y se guardan como texto separado por comas.
+- **Example:** `["sports","music"]` se guarda como `sports, music`.
+
+### BR-06: Aceptación de términos
+<!-- provenance: observed -->
+- **Rule:** la aceptación de términos solo es verdadera si se envía `true`, `"true"` o `1`; cualquier otro valor, o su ausencia, se guarda como falso.
+- **Example:** `"terms":"yes"` guarda `Terms = 0`.
+
+### BR-07: Datos guardados de un pago
+<!-- provenance: observed -->
+- **Rule:** en un pago solo se guardan los últimos 4 dígitos de la tarjeta; si no se envía tarjeta se guarda `0000`. Un monto no numérico se guarda como `0`. La fecha de vencimiento y el CVV que envía la app móvil no se guardan.
+- **Example:** `{"amount":"abc","cardNumber":"4111111111111111"}` guarda `Amount = 0`, `CardLastFour = 1111`.
+
+### BR-08: Todo pago es exitoso
+<!-- provenance: observed -->
+- **Rule:** todo pago se registra con estado `Success`: no hay pasarela de pago ni rechazo de transacciones.
+- **Example:** un pago de monto `0` queda en `Success`.
+
+### BR-09: Reglas del registro según SPEC-001 (aprobada, pendiente de implementar)
+<!-- provenance: explicit -->
+- **Rule:** la SPEC-001 (aprobada el 2026-11-25) define las reglas del registro para todos los canales: tabla de reglas por dato con su mensaje (sección 4), rechazo sin guardar nada con todos los mensajes en una sola respuesta, email duplicado comparado sin mayúsculas ni espacios y guardado en minúsculas, y mismos mensajes en web y móvil (RF-01 a RF-24). Hasta que se implemente, el comportamiento vigente es el de BR-01 a BR-06.
+- **Example:** edad 17 → rechazo con "La edad debe ser un número entero entre 18 y 120" (SPEC-001, US1 escenario 4).
+
+## System States
+<!-- owner: qa -->
+<!-- provenance: observed -->
+
+### Transacción (`Transactions`)
+- **States:** `Success`
+- **Transitions:**
+  - (creación) → `Success`: `POST /api/transactions`; no cambia de estado. No existen estados pendiente, rechazado ni cancelado.
+
+### Usuario (`Users`)
+- **States:** registrado
+- **Transitions:**
+  - (creación) → registrado: `POST /api/users`; no hay activación, bloqueo ni eliminación.
+
+## External Integrations
+<!-- owner: shared -->
+<!-- provenance: observed -->
+<!-- source: database/docker-compose.yml, backend/src/db.js, database/init.sql -->
+| System | Type | Purpose | Notes |
+|--------|------|---------|-------|
+| SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`) | Base de datos (driver `mssql`) | Persistencia de usuarios y transacciones en `AdevaDemoDB` | Contenedor Docker local; esquema y datos semilla con `database/init.sql`. Sin base de datos, los endpoints responden `500` |
+| Pasarela de pagos | — | No existe | El pago es simulado; no hay servicios de terceros integrados |
+
+## Contracts
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: backend/src/index.js, backend/src/routes.js -->
+- **Visibility:** API interna (sin OpenAPI ni esquemas publicados), consumida por el frontend web y la app móvil.
+- **Versioning:** sin versionado (rutas bajo `/api`).
+- **Event contracts:** N/A.
+- **Shared schemas:** N/A; las respuestas devuelven las columnas de la tabla en PascalCase (`OUTPUT INSERTED.*`, `SELECT *`).
+- **Relevant consumers:** `frontend/index.html` y `frontend/transaction.html` (`http://localhost:3000/api`), `mobile/App.js` (`http://10.0.2.2:3000/api` en Android, `http://localhost:3000/api` en iOS).
+- **Required compatibility:** no documentada. Endpoints: `GET /`, `GET /api/users`, `POST /api/users` (`201` con el usuario creado), `POST /api/transactions` (`201` con la transacción creada); cualquier error responde `500` con el texto del error.
+
+## Architecture
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: folder structure, backend/src, .adeva/memory/constitution.md (VIII) -->
+**Style:** cliente-servidor en tres capas: clientes (web y móvil), API REST y base de datos.
+**Layers:** frontend web estático (`frontend/`: `index.html` registro, `transaction.html` pago, JavaScript vanilla); app móvil (`mobile/App.js`, un único componente con pestañas Registro y Transacción); API (`backend/src`: `index.js` servidor y CORS, `routes.js` endpoints, `db.js` pool `mssql` por variables de entorno); base de datos (`database/`).
+**Conventions:** consultas SQL parametrizadas con `pool.request().input(...)`; configuración por variables de entorno (`dotenv`).
+**Relevant decisions:** constitución VIII (explicit): web y móvil acceden a los datos solo a través de la API REST; solo `backend/src` habla con SQL Server, siempre con consultas parametrizadas (prohibido concatenar SQL), y el esquema cambia solo en `database/init.sql`.
+
+## Technology Stack
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: backend/package.json, mobile/package.json, database/docker-compose.yml, .adeva/memory/constitution.md (VII) -->
+- **Language:** JavaScript; backend Node.js ≥ 22 (CommonJS, según la constitución).
+- **Framework:** Express 5 (`express` ^5.2.1) con `cors`, `dotenv` y `morgan`; móvil Expo SDK 57 + React Native 0.86 + React 19.2.3; web HTML/CSS/JS vanilla.
+- **Database:** SQL Server 2022.
+- **ORM / Query builder:** ninguno; driver `mssql` ^12.2.1 con consultas parametrizadas.
+- **Testing:** sin pruebas unitarias (`npm test` imprime "No unit tests configured"); la constitución exige `node:test` con cobertura desde la primera spec que toque el backend. Pruebas funcionales y no funcionales con las herramientas de ADEVA QA. Análisis estático con `make static-analysis` (npm audit + ESLint 9).
+- **Infrastructure:** local; SQL Server en Docker Compose; API, web y móvil se ejecutan en la máquina del desarrollador.
+- **CI/CD:** no hay pipeline (sin `.github/workflows` ni equivalentes).
+
+## Main Flow
+<!-- owner: shared -->
+<!-- provenance: observed -->
+1. Registro: el usuario abre el formulario (web o móvil), completa sus datos y envía.
+2. El cliente valida los campos (ver BR-03) y llama a `POST /api/users`.
+3. La API normaliza los campos (camelCase/PascalCase, intereses, términos) e inserta en `Users`.
+4. La API devuelve `201` con el usuario creado, o `500` con el mensaje de error (por ejemplo, email duplicado).
+5. Pago simulado: el usuario abre la pantalla de pago (web o móvil), ingresa monto y datos de tarjeta y se llama a `POST /api/transactions`.
+6. La API guarda monto, últimos 4 dígitos y estado `Success` en `Transactions` y devuelve `201` con la transacción creada.
+
+## Deployment
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: README.md, database/docker-compose.yml, database/entrypoint.sh, database/import-data.sh -->
+- **Strategy:** N/A: solo ejecución local; no hay despliegue a otros entornos.
+- **Environments:** local. Base de datos con `docker-compose up -d` en `database/`, API con `npm start` en `backend/` (puerto `PORT`, por defecto 3000), web servida como estático desde `frontend/`, app con Expo.
+- **Considerations:** al arrancar el contenedor, `import-data.sh` ejecuta `init.sql`, que borra y recrea las tablas (se pierden los datos) y carga dos usuarios semilla. Sin migraciones, feature flags ni rollback.
+
+## Security Rules
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: backend/src/index.js, backend/src/routes.js, backend/src/db.js, database/init.sql, database/docker-compose.yml, .adeva/memory/constitution.md (IX) -->
+- **Authentication:** ninguna; todos los endpoints son públicos.
+- **Authorization:** ninguna.
+- **Sensitive data:** contraseñas guardadas en texto plano y devueltas por `GET /api/users` (`SELECT *`) y por `POST /api/users`; de la tarjeta solo se guardan los últimos 4 dígitos (la constitución IX prohíbe guardar el número completo o el CVV, y usar datos personales o tarjetas reales).
+- **Specific restrictions:** CORS abierto a cualquier origen; las respuestas `500` devuelven el mensaje interno de la base de datos; la contraseña del administrador de SQL Server está en `database/docker-compose.yml` (el resto de credenciales va en `.env`, no versionado); `db.js` registra la configuración de conexión con la contraseña enmascarada.
+
+## Constraints
+<!-- owner: shared -->
+<!-- provenance: explicit -->
+- Stack fijo: ninguna dependencia de producción nueva sin enmendar la constitución (VII).
+- Entorno de demostración: no se usan datos personales reales ni tarjetas reales (IX).
 - La configuración de la base de datos va por variables de entorno (`DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_PORT`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`) y el puerto de la API por `PORT`.
 - La API depende de que SQL Server esté disponible; sin base de datos los endpoints responden `500`.
-- Ejecutar `init.sql` borra y recrea las tablas (se pierden los datos).
 - Las transacciones no se asocian a un usuario (`UserId` existe pero la API no lo llena).
 
----
+## Version Control
+<!-- owner: dev -->
+<!-- provenance: observed -->
+<!-- source: git history, .adeva/memory/constitution.md (Idioma) -->
+- **Commit convention:** Conventional Commits; la constitución pide los mensajes en inglés (ver Context Conflicts).
+- **Allowed types:** los de Conventional Commits; en el historial aparecen `docs` y `chore`.
+- **Scopes:** libres (el historial no usa scopes).
+- **Breaking changes:** N/A.
+- **Branch pattern:** libre; en uso `main`, `fix/{descripción}`, `demo/{descripción}` y `poc-heal-*`.
+- **Protected branches:** unknown <!-- TODO: confirmar las reglas de protección de main en GitHub -->
+- **Merge strategy:** unknown <!-- TODO: el historial no tiene merges todavía -->
+- **Header max length:** sin límite configurado.
+- **Changelog:** N/A.
+- **Changelog audience:** N/A.
+- **Versioning:** N/A (paquetes en 1.0.0; la constitución usa SemVer solo para sí misma).
 
-# 11. Consideraciones importantes
+## Project Sources
+<!-- owner: dev -->
+<!-- provenance: observed -->
+- **Architecture:** `README.md`, `.adeva/memory/constitution.md`.
+- **API / Contracts:** `backend/src/routes.js`, `backend/README.md` (desactualizado, ver Important Considerations).
+- **Database:** `database/init.sql`.
+- **Security:** `.adeva/memory/constitution.md` (IX); sin documento propio.
+- **Deployment:** `README.md`, `database/docker-compose.yml`.
+- **Testing:** `Makefile` y `tools/static-analysis/` (análisis estático); sin carpeta de pruebas.
+- **Business rules:** `specs/` (SPEC-001), `.adeva/approved/user-story/`.
+- **Version control:** `.adeva/memory/constitution.md` (Idioma); sin `CONTRIBUTING.md`.
 
+## Important Considerations
+<!-- owner: shared -->
+<!-- provenance: observed -->
 - Es un entorno de demostración: no debe usarse con datos personales reales ni tarjetas reales.
-- Deuda de seguridad conocida: contraseñas guardadas en texto plano, credenciales de la base de datos en `docker-compose.yml`, CORS abierto y ausencia de autenticación.
-- La API devuelve los mensajes de error internos de la base de datos al cliente.
-- `backend/README.md` documenta endpoints (`/api/accounts`, `GET /api/transactions`) que no existen en el código.
+- Deuda de seguridad conocida: contraseñas en texto plano (y expuestas por la API), credencial de la base de datos en `docker-compose.yml`, CORS abierto, ausencia de autenticación y mensajes de error internos devueltos al cliente.
+- SPEC-001 está aprobada pero no implementada: cambiará las reglas del registro (BR-09) y la forma de mostrar los errores en web y móvil.
+- `frontend/app.js` no lo carga ninguna página: la lógica activa del formulario web es el `<script>` inline de `frontend/index.html`.
+- `GET /` anuncia `/api/accounts`, que no existe; `backend/README.md` documenta endpoints que no existen (`/api/accounts`, `GET /api/transactions`) y artefactos no funcionales que no están en el repositorio (`tests/non-functional/`, `.adeva/proposals/non-functional/non-functional-performance-proposal.md`), aunque `backend/package.json` tiene los scripts `test:nfr`.
+- La app móvil envía la fecha de vencimiento y el CVV a la API, que los descarta.
+
+## Context Conflicts
+<!-- owner: shared -->
+- **Business Rules:** la constitución (Puertas de calidad) exige cubrir "100 % de las reglas de negocio de `contexts/SYSTEM_CONTEXT.md` §5". Con el esquema 2.1 las secciones ya no se numeran: las reglas están en `## Business Rules` (BR-01 a BR-09). Status: needs review (enmendar la referencia en la constitución).
+- **Version Control:** la constitución (Idioma) pide mensajes de commit en inglés; el historial (`git log`) los tiene en español con tipos de Conventional Commits. Status: needs review.
