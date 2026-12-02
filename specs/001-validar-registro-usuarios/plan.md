@@ -17,7 +17,7 @@
 | **Contexto del sistema** | [contexts/SYSTEM_CONTEXT.md](../../contexts/SYSTEM_CONTEXT.md) |
 
 **Hallazgos de la exploración del código:**
-- `frontend/app.js` **no lo carga ninguna página**: la lógica real del formulario web es un `<script>` inline en `frontend/index.html` (líneas 335–452). Ese script envía los valores de lista como códigos (`co`, `male`, `sports`), no tiene `novalidate` (la validación nativa del navegador con `required`/`min`/`max` se adelanta a la del JS) y hoy muestra "Error al registrar usuario en el servidor" / "Error de conexión con el backend". `SYSTEM_CONTEXT.md` describe `app.js` como si fuera el código activo.
+- `frontend/app.js` **no lo carga ninguna página**: la lógica real del formulario web es un `<script>` inline en `frontend/index.html` (líneas 335–452). Ese script envía los valores de lista como códigos (`co`, `male`, `sports`), no tiene `novalidate` (la validación nativa del navegador con `required`/`min`/`max` se adelanta a la del JS) y hoy muestra "Error al registrar usuario en el servidor" / "Error de conexión con el backend". `SYSTEM_CONTEXT.md` lo registra en *Important Considerations*.
 - La app móvil pide el país como texto libre con el placeholder "Ej: es, mx, ar, co, cl, pe" y guarda género e intereses como códigos.
 - `database/init.sql` no fija la intercalación: la base usa la predeterminada del contenedor (`SQL_Latin1_General_CP1_CI_AS`, insensible a mayúsculas), por lo que la restricción `UNIQUE` de `Users.Email` ya compara sin distinguir mayúsculas.
 - `backend/src/db.js` abre la conexión al importarse: ningún módulo que se pruebe de forma unitaria puede importar `db.js` ni `routes.js`.
@@ -170,7 +170,7 @@ Datos no reconocidos en la entrada: se descartan antes de guardar (RF-24).
   - **Puerta de seguridad con BLOCK por un secreto preexistente:** `database/docker-compose.yml` tiene la contraseña de SQL Server escrita en el archivo. `secret_scanning` probablemente lo detecte y `security_gate` puede devolver `BLOCK`, que la constitución trata como hallazgo Crítico y no se puede aceptar como limitación. Esta spec no toca ese archivo. Conviene resolverlo **antes de `/adeva-validate`**, moviéndolo a una variable de entorno en un cambio aparte, o decidirlo al validar.
   - **Soporte de Unicode en Hermes:** ver Investigación; lo detectan TC-031 y TC-039 en móvil.
   - **País por texto libre en móvil:** el usuario debe escribir el nombre ("Colombia"). Se cambia el placeholder para listar los nombres válidos; un picker está fuera de alcance.
-  - **`SYSTEM_CONTEXT.md` desactualizado:** cita `app.js` y los mensajes viejos. Al terminar la implementación hay que actualizarlo con `/adeva-constitution`; este plan no puede modificarlo.
+  - **`SYSTEM_CONTEXT.md` describe el comportamiento previo a esta spec:** BR-01 a BR-06 son las reglas vigentes que esta spec reemplaza, BR-09 la registra como pendiente de implementar e *Important Considerations* dice que `app.js` no lo carga ninguna página, cosa que cambia la Decisión 5. Al terminar la implementación hay que actualizarlo con `/adeva-constitution`; este plan no puede modificarlo.
   - **Copias del módulo de reglas:** si alguien edita una copia a mano, la prueba de igualdad falla en `npm test`.
 
 ## 9. Complexity Tracking
