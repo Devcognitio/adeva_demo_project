@@ -3,11 +3,11 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Work item** | N/A |
-| **Estado** | Aprobada |
-| **Autor** | gboteros-beep |
-| **Creada** | 2026-11-25 |
-| **Aprobada** | 2026-11-25 |
-| **Historia ADEVA** | [approved/user-story/LOCAL-001-validar-registro-usuarios-20261125-182459.md](../../approved/user-story/LOCAL-001-validar-registro-usuarios-20261125-182459.md) (reemplaza a la versión 20261125-170708, previa a la revisión de QA) |
+| **Status** | approved |
+| **Author** | gboteros-beep |
+| **Created** | 2026-11-25 |
+| **Approved** | 2026-11-25 |
+| **ADEVA story** | [approved/user-story/LOCAL-001-validar-registro-usuarios-20261125-182459.md](../../approved/user-story/LOCAL-001-validar-registro-usuarios-20261125-182459.md) (reemplaza a la versión 20261125-170708, previa a la revisión de QA) |
 
 > Solo el QUÉ y el POR QUÉ. No se mencionan frameworks, endpoints, tablas ni código.
 > Máximo 3 marcadores `[NEEDS CLARIFICATION: pregunta]`; el resto se resuelve con suposiciones documentadas.

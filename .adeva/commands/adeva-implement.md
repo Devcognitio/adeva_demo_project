@@ -1,38 +1,42 @@
 ---
-description: "ADEVA SDD fase 6: implementa UNA tarea con test-first, la marca y se detiene."
-argument-hint: "[T00N opcional; por defecto la siguiente pendiente]"
+description: "ADEVA SDD phase 6: implements ONE task test-first, marks it and stops."
+argument-hint: "[optional T00N; defaults to the next pending one]"
 ---
 
 # adeva-implement
 
-Entrada del usuario: el texto que el usuario escribió junto al comando
+User input: the text the user typed along with the command
 
-## Reglas (no negociables)
-- **Una sola tarea por invocación.** Al terminarla: marca `[x]`, muestra la evidencia y **PÁRATE**. No empieces la siguiente sin orden explícita.
-- **Test-first:** escribe el test, ejecútalo y muestra que falla; luego implementa hasta verlo en verde. Muestra la salida de la suite.
-- Respeta la constitución y el plan. Si la tarea exige algo no previsto en la spec o el plan, detente y sugiere `adeva-change`.
-- No toques archivos fuera del alcance de la tarea.
+## Language
+- Always reply in the language of the user's latest message, even though these instructions are in English. Keep code, identifiers and proper nouns as they are.
+- Write artifacts in the artifact language and keep canonical tokens verbatim in English (see *Language* and *Canonical tokens* in `.adeva/adeva-tools.md`).
 
-## Pasos
-1. Verifica los prerrequisitos:
+## Rules (non-negotiable)
+- **One task per invocation.** When it is done: mark it `[x]`, show the evidence and **STOP**. Do not start the next one without an explicit order.
+- **Test-first:** write the test, run it and show that it fails; then implement until it is green. Show the suite output.
+- Respect the constitution and the plan. If the task requires something not foreseen in the spec or the plan, stop and suggest `adeva-change`.
+- Do not touch files outside the task's scope.
+
+## Steps
+1. Check the prerequisites:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .adeva/scripts/powershell/check-prerequisites.ps1 -Require "tasks" -Json
    ```
    ```bash
    bash .adeva/scripts/bash/check-prerequisites.sh --require "tasks" --json
    ```
-   Usa la variante de tu sistema operativo: PowerShell en Windows, bash en macOS o Linux.
-2. Si existe `checklists/`, verifica que no tenga ítems sin marcar; si los hay, pregunta si se continúa.
-3. Si `adeva-analyze` reportó hallazgos CRITICAL sin resolver, detente.
-4. Selecciona la tarea: la indicada en la entrada o la primera `- [ ]` cuyas dependencias estén completas. Muestra su ID, descripción, RF y "Hecho cuando".
-5. Ejecuta el ciclo test-first y verifica las puertas de calidad de la constitución (compilación, tests).
-6. **Tareas de pruebas funcionales ADEVA** (fase de Pulido), según `.adeva/adeva-tools.md`:
-   - API → capacidad `qa.api-testing` (ejecución solo con `curl` directo; persiste el reporte con los resultados).
-   - Web E2E → capacidad `qa.functional-automation` (ejecución con Playwright vía el MCP de ADEVA QA; sin scripts locales).
-   - Móvil → capacidad `qa.mobile-functional` (Maestro, vía el MCP de ADEVA QA).
-   - Sin el MCP de ADEVA QA, las E2E y móviles no se ejecutan ni se generan scripts para reemplazarlas: anota en la tarea "no ejecutada: <motivo>" (normalmente "no incluida en el plan"), márcala `[x]` y continúa. Las de API con `curl` sí se ejecutan en cualquier plan.
-   - Ampliar cobertura de código ya existente (tareas cuyo "Hecho cuando" lo pida) → capacidad `dev.test-generator` con `full_files` o `diff` del código y `report_id` = ID de la tarea. Solo propone pruebas: cada una se escribe, se ejecuta y se revisa como cualquier test. Nunca reemplaza el test-first de una tarea nueva.
-   Las de QA requieren casos de prueba aprobados (`approved/test-cases/`) y el `work_item_id`.
-7. Marca la tarea `[x]` en `tasks.md` solo si su "Hecho cuando" se cumple. Actualiza la fase en `specs/README.md` a **6. Implementación**.
-8. Reporta: tarea completada, archivos tocados, salida de la suite, próxima tarea sugerida. **PÁRATE.**
-9. Cuando no queden tareas, sugiere `adeva-validate`.
+   Use the variant for your operating system: PowerShell on Windows, bash on macOS or Linux.
+2. If `checklists/` exists, check that it has no unchecked items; if it has, ask whether to continue.
+3. If `adeva-analyze` reported unresolved CRITICAL findings, stop.
+4. Select the task: the one given in the input or the first `- [ ]` whose dependencies are complete. Show its ID, description, RF and "Done when".
+5. Run the test-first cycle and check the constitution's quality gates (build, tests).
+6. **ADEVA functional test tasks** (Polish phase), per `.adeva/adeva-tools.md`:
+   - API → capability `qa.api-testing` (execution only with direct `curl`; persist the report with the results).
+   - Web E2E → capability `qa.functional-automation` (execution with Playwright through the ADEVA QA MCP; no local scripts). The plan has typed steps; credentials go as `secret:NAME`, and Playwright MCP runs with `--secrets` and `--output-dir` outside the repo. If an action target changed and exactly one element has the same role and purpose, the run may resolve it: report it in `heal_events`, mark the case `HEALED` (never `PASS`), and persist the heal log and the heal proposal draft the tool returns; the owner approves the heal or not. Never paste raw snapshots, logs or headers into a report.
+   - Mobile → capability `qa.mobile-functional` (Maestro, through the ADEVA QA MCP).
+   - Without the ADEVA QA MCP, E2E and mobile tests are not run and no scripts are generated to replace them: record `not-run: <reason>` on the task (usually `not-run: not-in-plan`), mark it `[x]` and continue. API tests with `curl` do run on any plan.
+   - Extending the coverage of existing code (tasks whose "Done when" asks for it) → capability `dev.test-generator` with `full_files` or `diff` of the code and `report_id` = the task ID. It only proposes tests: each one is written, run and reviewed like any other test. It never replaces the test-first of a new task.
+   The QA ones require approved test cases (`.adeva/approved/test-cases/`) and the `work_item_id`.
+7. Mark the task `[x]` in `tasks.md` only if its "Done when" is met. Update the phase in `specs/README.md` to `6. Implementation`.
+8. Report: completed task, files touched, suite output, suggested next task. **STOP.**
+9. When no tasks remain, suggest `adeva-validate`.

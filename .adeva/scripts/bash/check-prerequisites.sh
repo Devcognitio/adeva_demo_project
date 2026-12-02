@@ -8,25 +8,25 @@ while [ $# -gt 0 ]; do
         --feature) feature="$2"; shift 2 ;;
         --template) template="$2"; shift 2 ;;
         --json) json=1; shift ;;
-        *) fail "Opcion desconocida: $1" ;;
+        *) fail "Unknown option: $1" ;;
     esac
 done
-case "$require" in none|spec|plan|tasks) ;; *) fail "--require debe ser none, spec, plan o tasks." ;; esac
+case "$require" in none|spec|plan|tasks) ;; *) fail "--require must be none, spec, plan or tasks." ;; esac
 
 root="$(adeva_root)"
 [ -n "$feature" ] || feature="$(get_current_feature "$root")"
-[ -n "$feature" ] || fail "No hay spec activa. Ejecuta adeva-specify o indica --feature NNN-nombre."
+[ -n "$feature" ] || fail "No active spec. Run adeva-specify or pass --feature NNN-name."
 
 feature_dir="$root/specs/$feature"
 if [ ! -d "$feature_dir" ]; then
     match="$(ls -d "$root/specs/$feature"*/ 2>/dev/null | head -n 1 || true)"
-    [ -n "$match" ] || fail "No existe la spec '$feature' en specs/."
+    [ -n "$match" ] || fail "The spec '$feature' does not exist in specs/."
     feature_dir="${match%/}"
     feature="$(basename "$feature_dir")"
 fi
 set_current_feature "$root" "$feature"
 
-need() { [ -f "$feature_dir/$1" ] || fail "Falta $1 en specs/$feature. Ejecuta primero $2."; }
+need() { [ -f "$feature_dir/$1" ] || fail "$1 is missing in specs/$feature. Run $2 first."; }
 case "$require" in
     spec) need spec.md adeva-specify ;;
     plan) need spec.md adeva-specify; need plan.md adeva-plan ;;
@@ -37,7 +37,7 @@ template_file=""
 if [ -n "$template" ]; then
     tname="${template%.md}.md"
     source_file="$root/.adeva/templates/$tname"
-    [ -f "$source_file" ] || fail "No existe la plantilla $tname."
+    [ -f "$source_file" ] || fail "The template $tname does not exist."
     template_file="$feature_dir/$tname"
     if [ "$tname" = "checklist.md" ]; then
         mkdir -p "$feature_dir/checklists"

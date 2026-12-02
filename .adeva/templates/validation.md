@@ -1,71 +1,66 @@
-# Validación de cumplimiento — [SPEC-NNN] <Título>
+# [Compliance validation — in the artifact language] — [SPEC-NNN] <title>
 
-**Evaluado contra:** [spec.md](spec.md) · [tasks.md](tasks.md)
-**Fecha:** <AAAA-MM-DD>
-**Código evaluado:** commit `<hash>`
-**Ronda:** <N> <!-- Si N > 1: commit, puntaje y hallazgos de la ronda anterior. -->
+**[Evaluated against — in the artifact language]:** [spec.md](spec.md) · [tasks.md](tasks.md)
+**[Date — in the artifact language]:** <YYYY-MM-DD>
+**[Code evaluated — in the artifact language]:** commit `<hash>`
+**[Round — in the artifact language]:** <N>
 
-## 1. Verificación RF por RF
-| RF | Evidencia (test / caso ADEVA / reporte) | Resultado | Estado |
+## 1. [RF-by-RF verification — in the artifact language]
+| RF | [Evidence (test / ADEVA case / report) — in the artifact language] | [Result — in the artifact language] | [State — in the artifact language] |
 | :--- | :--- | :--- | :---: |
-| **RF-01** (<resumen>) | <...> | <...> | ⬜ |
+| **RF-01** (<summary>) | <...> | <...> | ⬜ |
 
-<!-- Estados: ✅ cumple · ⚠️ parcial · ❌ falla · ⬜ sin verificar -->
-
-## 2. Criterios de éxito y finalización
-| ID | Resultado | Estado |
+## 2. [Success and completion criteria — in the artifact language]
+| ID | [Result — in the artifact language] | [State — in the artifact language] |
 | :--- | :--- | :---: |
 | **SC-01** | <...> | ⬜ |
 | **CF-01** | <...> | ⬜ |
 
-## 3. Evidencia ADEVA
-<!-- Proveedor: mcp QA / mcp DEV / mcp DevSecOps / manual / no ejecutada: <motivo> (según la verificación de .adeva/adeva-tools.md). Seguridad, E2E y móvil no tienen modo manual: sin su MCP van como "no ejecutada: no incluida en el plan" y no bloquean. -->
-| Capacidad | Proveedor | Reporte | Resultado |
+## 3. [ADEVA evidence — in the artifact language]
+| [Capability — in the artifact language] | [Provider — in the artifact language] | [Report — in the artifact language] | [Result — in the artifact language] |
 | :--- | :--- | :--- | :--- |
-| Casos de prueba (`qa.test-case`) | <...> | `approved/test-cases/...` | <...> |
-| Code review (`qa.code-review` o `dev.pr-review`) | <...> | `code-reviews/<work-item>-review.md` | <puntaje>/100 · <veredicto> |
-| Pruebas API (`qa.api-testing`) | <...> | <ruta> | <aprobados / fallidos> |
-| Pruebas E2E web / móvil | <... o no ejecutada: no incluida en el plan> | <ruta o —> | <aprobados / fallidos / —> |
-| No funcionales (`qa.non-functional`) | <...> | <ruta o N/A> | <...> |
-| Secretos (`devsecops.secret-scanning`) | <...> | `adeva-reports/secret-scanning-...` | <hallazgos o ninguno> |
-| SAST de LLM (`devsecops.sast-llm`) | <...> | <ruta o N/A: sin integración con LLM> | <...> |
-| Security gate (`devsecops.security-gate`) | <... o no ejecutada: no incluida en el plan> | `adeva-reports/security-gate-...` | <APPROVE · WARN · BLOCK · —> |
+| [Test cases — in the artifact language] (`qa.test-case`) | <...> | `.adeva/approved/test-cases/...` | <...> |
+| Code review (`qa.code-review` / `dev.pr-review`) | <...> | `.adeva/approved/code-review/<work-item>-review.md` | <score>/100 · <verdict> |
+| [API tests — in the artifact language] (`qa.api-testing`) | <...> | <path> | <passed / failed> |
+| [Web / mobile E2E tests — in the artifact language] | <... or not-run: not-in-plan> | <path or —> | <passed / failed / —> |
+| [Non-functional — in the artifact language] (`qa.non-functional`) | <...> | <path or N/A> | <...> |
+| [Secrets — in the artifact language] (`devsecops.secret-scanning`) | <...> | `.adeva/reports/secret-scanning/secret-scanning-...` | <findings or none> |
+| [LLM SAST — in the artifact language] (`devsecops.sast-llm`) | <...> | <path or N/A: no LLM integration> | <...> |
+| Security gate (`devsecops.security-gate`) | <... or not-run: not-in-plan> | `.adeva/reports/security-gate/security-gate-...` | <APPROVE · WARN · BLOCK · —> |
 
-## 4. Revisión de código
-| Campo | Valor |
+## 4. [Code review — in the artifact language]
+| [Field — in the artifact language] | [Value — in the artifact language] |
 | :--- | :--- |
-| Revisor | <subagente sin historial · otra sesión · otro modelo · persona> (distinto del autor) |
-| Puntaje / mínimo | <X>/100 · mínimo <M>/100 |
-| Hallazgos abiertos | Críticos <n> · Altos <n> · Medios <n> · Bajos <n> |
-| Hallazgos no reproducidos (descartados) | <IDs y motivo, o ninguno> |
-| Ronda / máximo | <N> de <MAX> |
+| [Reviewer — in the artifact language] | <subagent without history · another session · another model · person> (<other than the author>) |
+| [Score / minimum — in the artifact language] | <X>/100 · <minimum M/100> |
+| [Open findings — in the artifact language] | Critical <n> · High <n> · Medium <n> · Low <n> |
+| [Findings not reproduced (discarded) — in the artifact language] | <IDs and reason, or none> |
+| [Round / maximum — in the artifact language] | <N> / <MAX> |
 
-## 5. Puertas de calidad y criterio de salida
-- [ ] Todas las tareas de `tasks.md` están marcadas `[x]`
-- [ ] Suite de pruebas en verde
-- [ ] Compilación sin errores
-- [ ] Code review independiente con puntaje ≥ mínimo de la constitución
-- [ ] Puerta de seguridad sin `BLOCK`, o "no ejecutada: no incluida en el plan" (sin DevSecOps no aplica: se marca y queda visible en la sección 3)
-- [ ] Cero hallazgos Críticos o Altos abiertos
-- [ ] Cada hallazgo Medio con decisión documentada (corregido o limitación aceptada)
+## 5. [Quality gates and exit criterion — in the artifact language]
+- [ ] [Every task in `tasks.md` is marked `[x]` — in the artifact language]
+- [ ] [Test suite green — in the artifact language]
+- [ ] [Build with no errors — in the artifact language]
+- [ ] [Independent code review with a score ≥ the constitution's minimum — in the artifact language]
+- [ ] [Security gate without `BLOCK`, or `not-run: not-in-plan` (without DevSecOps it does not apply: it is checked and stays visible in section 3) — in the artifact language]
+- [ ] [Zero open Critical or High findings — in the artifact language]
+- [ ] [Each Medium finding with a documented decision (fixed or accepted limitation) — in the artifact language]
 
-## 6. Limitaciones aceptadas
-<!-- Solo para el veredicto CUMPLIDA CON LIMITACIONES ACEPTADAS. Ninguna puede ser Crítica ni Alta. Borra la tabla si no hay limitaciones. -->
-| ID | Severidad | Condición en que ocurre | RF / SC afectados | Decisión | Responsable | Fecha |
+## 6. [Accepted limitations — in the artifact language]
+| ID | [Severity — in the artifact language] | [Condition in which it occurs — in the artifact language] | [Affected RF / SC — in the artifact language] | [Decision — in the artifact language] | [Owner — in the artifact language] | [Date — in the artifact language] |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| <N-01> | <Media · Baja> | <...> | <...> | <Aceptada; corrección sugerida o change> | <nombre> | <AAAA-MM-DD> |
+| <N-01> | <Medium · Low> | <...> | <...> | <accepted; suggested fix or change> | <name> | <YYYY-MM-DD> |
 
-## 7. Cobertura con los MCP de Adeva
-<!-- Solo si alguna capacidad fue en modo manual o quedó "no ejecutada". Borra la sección si todo pasó por los MCP. -->
-| Quedó fuera o en manual | Qué habría aportado el MCP | Suite |
+## 7. [Coverage with the Adeva MCPs — in the artifact language]
+| [Left out or in manual mode — in the artifact language] | [What the MCP would have added — in the artifact language] | Suite |
 | :--- | :--- | :--- |
-| <Puerta de seguridad: no ejecutada> | <Detección de secretos, SAST de LLM y security gate> | DevSecOps |
-| <Pruebas E2E / móvil: no ejecutadas> | <Ejecución con Playwright / Maestro y reporte> | QA |
-| <Code review en manual> | <Rúbrica X/100 del servidor y validación del informe> | QA |
+| <security gate: not-run> | <secret detection, LLM SAST and security gate> | DevSecOps |
+| <E2E / mobile tests: not-run> | <execution with Playwright / Maestro and report> | QA |
+| <code review in manual mode> | <the server's X/100 rubric and validation of the report> | QA |
 
-Los MCP de Adeva vienen con los planes de pago; consulta a Devco para activarlos.
+[The Adeva MCPs come with the paid plans; ask Devco to activate them. — in the artifact language]
 
-## 8. Veredicto
-**VEREDICTO:** <SPEC CUMPLIDA · SPEC CUMPLIDA CON LIMITACIONES ACEPTADAS · CUMPLIMIENTO PARCIAL · SPEC NO CUMPLIDA>
+## 8. [Verdict — in the artifact language]
+**VERDICT:** <SPEC MET · SPEC MET WITH ACCEPTED LIMITATIONS · PARTIAL COMPLIANCE · SPEC NOT MET>
 
-<Justificación, pendientes o bloqueos.>
+<Justification, pending items or blockers.>

@@ -10,12 +10,12 @@ param(
 
 $root = Get-AdevaRoot
 if (-not $Feature) { $Feature = Get-CurrentFeature $root }
-if (-not $Feature) { throw 'No hay spec activa. Ejecuta adeva-specify o indica -Feature NNN-nombre.' }
+if (-not $Feature) { throw 'No active spec. Run adeva-specify or pass -Feature NNN-name.' }
 
 $featureDir = Join-Path $root "specs\$Feature"
 if (-not (Test-Path $featureDir)) {
     $match = Get-ChildItem (Join-Path $root 'specs') -Directory | Where-Object { $_.Name -like "$Feature*" } | Select-Object -First 1
-    if (-not $match) { throw "No existe la spec '$Feature' en specs/." }
+    if (-not $match) { throw "The spec '$Feature' does not exist in specs/." }
     $Feature = $match.Name
     $featureDir = $match.FullName
 }
@@ -39,7 +39,7 @@ $required = switch ($Require) {
 }
 foreach ($doc in $required) {
     if (-not (Test-Path (Join-Path $featureDir $docs[$doc]))) {
-        throw "Falta $($docs[$doc]) en specs/$Feature. Ejecuta primero $($nextCommand[$doc])."
+        throw "$($docs[$doc]) is missing in specs/$Feature. Run $($nextCommand[$doc]) first."
     }
 }
 
@@ -47,7 +47,7 @@ $templatePath = $null
 if ($Template) {
     $name = if ($Template.EndsWith('.md')) { $Template } else { "$Template.md" }
     $source = Join-Path $root ".adeva\templates\$name"
-    if (-not (Test-Path $source)) { throw "No existe la plantilla $name." }
+    if (-not (Test-Path $source)) { throw "The template $name does not exist." }
     $templatePath = Join-Path $featureDir $name
     if ($name -eq 'checklist.md') {
         New-Item -ItemType Directory -Force (Join-Path $featureDir 'checklists') | Out-Null

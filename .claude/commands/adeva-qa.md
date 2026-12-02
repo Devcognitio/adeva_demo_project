@@ -1,31 +1,40 @@
 ---
-description: "ADEVA SDD fase 3: revisión de QA de la spec. Solo detecta vacíos; no los resuelve."
-argument-hint: "[NNN-spec opcional]"
+description: "ADEVA SDD phase 3: QA review of the spec. It only detects gaps; it does not resolve them."
+argument-hint: "[optional NNN-spec]"
 ---
 
 # /adeva-qa
 
-Entrada del usuario: $ARGUMENTS
+User input: $ARGUMENTS
 
-## Reglas
-- Actúas como QA Engineer. **Solo detectas**: no propones soluciones ni modificas `spec.md` durante la detección.
-- Cada hallazgo cita el RF, SC o sección afectada.
-- Hallazgos obligatorios: todo término sin límite ("sin tope", "ilimitado", "cualquier valor", "todos", "siempre") sin rango concreto o sin comportamiento al excederlo es un **NC**; todo punto de la lista del contrato observable de `/adeva-specify` (resultado, errores, orden, precisión y redondeo, límites, formatos) que la spec no resuelva es una **A**.
+## Language
+- Always reply in the language of the user's latest message, even though these instructions are in English. Keep code, identifiers and proper nouns as they are.
+- Write artifacts in the artifact language and keep canonical tokens verbatim in English (see *Language* and *Canonical tokens* in `.adeva/adeva-tools.md`).
 
-## Pasos
-1. Prepara la revisión (agrega la opción de feature si el usuario indicó una spec):
+## Rules
+- You act as a QA Engineer. **You only detect**: you do not propose solutions or modify `spec.md` during detection. Fixes are made in `spec.md` after the review.
+- Each finding cites the affected RF, SC or section.
+- Mandatory findings: every unbounded term ("no limit", "unlimited", "any value", "all", "always", or their equivalents in the spec's language) without a concrete range or without a behavior when it is exceeded is an **NC**; every item of the observable contract list of `/adeva-specify` (result, errors, order, precision and rounding, limits, formats) that the spec does not resolve is an **A**.
+
+## Templates
+- `qa-review.md` — canonical markers, verbatim in English: the heading `[SPEC-NNN] <title>`, the section numbers 1 to 5, the finding IDs `A-NN` (ambiguity), `C-NN` (contradiction), `CL-NN` (missing edge case), `NC-NN` (not testable), `CC-NN` (conflict with the constitution), the IDs `RF-NN`, `SC-NN`, `TC-NN`, `QA Engineer`, `N/A` and the boxes ☐ / ☑. Section 4 lists the RFs or SCs that could not become an ADEVA test case and every unbounded term.
+- `checklist.md` (copied to `checklists/requirements.md`) — canonical markers: the IDs `CHK001`… and the tags `[Gap]`, `[Clarity]`, `[Consistency]`, `[Coverage]`, `[Measurability]`, `[Spec §…]`. Each item is a question about what is written; never start one with "Verify that the system…" or "Test…". At least 80 % of the items reference a section of the spec. Only the reviewer checks the boxes.
+- Display text and content placeholders: see *Templates* in `.adeva/adeva-tools.md`.
+
+## Steps
+1. Prepare the review (add the feature option if the user named a spec):
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .adeva/scripts/powershell/check-prerequisites.ps1 -Require "spec" -Template "qa-review" -Json
    ```
    ```bash
    bash .adeva/scripts/bash/check-prerequisites.sh --require "spec" --template "qa-review" --json
    ```
-   Usa la variante de tu sistema operativo: PowerShell en Windows, bash en macOS o Linux.
-   Usa `TEMPLATE_FILE`.
-2. Lee `spec.md`, la constitución y, si existe, `contexts/SYSTEM_CONTEXT.md`.
-3. **Capacidad ADEVA `qa.test-case` como detector de vacíos** (según `.adeva/adeva-tools.md`): si la historia de usuario de la spec está aprobada (campo **Historia ADEVA**), invócala con `work_item_id` = nombre de la carpeta de la spec (`NNN-nombre`), `requirement` = resumen de la spec, `user_story_file` = ruta de la historia aprobada y `coverage_type` = `full` para recibir la plantilla y las reglas del servidor. Con ellas redacta el borrador a partir de la historia y de la spec, con **al menos un caso por RF y por caso límite** (felices, límites, errores y entradas fuera de rango), y envíalo en `draft_test_case_markdown` con el mismo `work_item_id`, solo en borrador (no lo apruebes aquí). Persiste y verifica el borrador según el protocolo de `.adeva/adeva-tools.md`. Todo RF o SC que no pueda convertirse en un caso concreto es un hallazgo **NC** (no comprobable). Sin historia aprobada o sin la suite QA, escribe el mismo borrador en modo manual con el mismo criterio.
-4. Llena `qa-review.md`: ambigüedades (A), contradicciones (C), casos límite ausentes (CL), requisitos no comprobables (NC) y conflictos con la constitución (CC). Completa también la tabla del contrato observable.
-5. Opcional: si el usuario lo pide, genera además el checklist de requisitos ("tests unitarios" de la spec) con la opción de plantilla `checklist`.
-6. Presenta la tabla de Resolución y pide al usuario una decisión por hallazgo. Con sus decisiones, actualiza `spec.md` y marca ☑ en "Reflejado en spec".
-7. **Realinea el borrador de casos:** si las decisiones agregaron o modificaron RF, SC o casos límite, actualiza el borrador de casos de prueba con la capacidad `qa.test-case` (nueva llamada de borrador con el mismo `work_item_id`) o, sin proveedor, edítalo tú. Cada RF nuevo o modificado debe tener al menos un caso. Si la historia ADEVA quedó desactualizada, regenérala con `qa.user-story` (mismo `story_name`), con un nuevo ciclo de borrador y aprobación del usuario. Registra en `qa-review.md` qué casos se agregaron o cambiaron.
-8. Cuando todos los hallazgos estén resueltos y el borrador de casos esté realineado, cambia el estado de la spec a **Aprobada**, actualiza `specs/README.md` y sugiere `/adeva-plan`.
+   Use the variant for your operating system: PowerShell on Windows, bash on macOS or Linux.
+   Use `TEMPLATE_FILE`.
+2. Read `spec.md`, the constitution and, if it exists, `contexts/SYSTEM_CONTEXT.md`.
+3. **ADEVA capability `qa.test-case` as a gap detector** (per `.adeva/adeva-tools.md`): if the spec's user story is approved (field **ADEVA story**), invoke it with `work_item_id` = name of the spec folder (`NNN-name`), `requirement` = summary of the spec, `user_story_file` = path of the approved story and `coverage_type` = `full` to receive the server's template and rules. With them, write the draft from the story and the spec, with **at least one case per RF and per edge case** (happy paths, boundaries, errors and out-of-range inputs), and send it in `draft_test_case_markdown` with the same `work_item_id`, as a draft only (do not approve it here). Persist and verify the draft per the protocol of `.adeva/adeva-tools.md`. Every RF or SC that cannot be turned into a concrete case is an **NC** finding (not testable). Without an approved story or without the QA suite, write the same draft in manual mode with the same criteria.
+4. Fill in `qa-review.md`: ambiguities (A), contradictions (C), missing edge cases (CL), untestable requirements (NC) and conflicts with the constitution (CC). Also complete the observable contract table.
+5. Optional: if the user asks for it, also generate the requirements checklist (the "unit tests" of the spec) with the `checklist` template option.
+6. Present the resolution table and ask the user for a decision on each finding. With their decisions, update `spec.md` and check ☑ in the "reflected in spec" column.
+7. **Realign the test-case draft:** if the decisions added or modified RFs, SCs or edge cases, update the test-case draft with the `qa.test-case` capability (a new draft call with the same `work_item_id`) or, without a provider, edit it yourself. Each new or modified RF must have at least one case. If the ADEVA story became outdated, regenerate it with `qa.user-story` (same `story_name`), with a new draft and user-approval cycle. Record in `qa-review.md` which cases were added or changed.
+8. When all findings are resolved and the case draft is realigned, change the spec's status to `approved`, update `specs/README.md` and suggest `/adeva-plan`.

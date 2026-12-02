@@ -1,49 +1,44 @@
-# Tareas — [SPEC-NNN] <Título>
+# [Tasks — in the artifact language] — [SPEC-NNN] <title>
 
-**Basado en:** [spec.md](spec.md) · [plan.md](plan.md)
-**Estimación por tarea:** 20 a 30 minutos
-**MVP sugerido:** US1
+**[Based on — in the artifact language]:** [spec.md](spec.md) · [plan.md](plan.md)
+**[Estimate per task — in the artifact language]:** <20 to 30 minutes>
+**[Suggested MVP — in the artifact language]:** US1
 
-> Formato: `- [ ] T001 [P] [US1] Descripción con ruta exacta`
-> `[P]` = puede ejecutarse en paralelo (archivos distintos, sin dependencias). `[USn]` = historia que atiende.
-> Una tarea a la vez: tests primero, suite en verde, marcar `[x]` y **PÁRATE**.
+## [Phase 1: Setup — in the artifact language]
+- [ ] T001 <prepare structure / dependencies>
+  - **RF:** N/A · **Done when:** <binary condition>
 
-## Fase 1: Setup
-- [ ] T001 <Preparar estructura / dependencias>
-  - **RF:** N/A · **Hecho cuando:** <condición binaria>
+## [Phase 2: Foundational — in the artifact language]
+- [ ] T002 <data model / migration / base types>
+  - **RF:** RF-01 · **Done when:** <...>
+- [ ] T003 [P] <test data with ADEVA test-data>
+  - **RF:** RF-01 · **Done when:** <dataset approved in `.adeva/approved/test-data/`>
 
-## Fase 2: Fundacional
-> Ninguna historia empieza hasta terminar esta fase.
-- [ ] T002 <Modelo de datos / migración / tipos base>
-  - **RF:** RF-01 · **Hecho cuando:** <...>
-- [ ] T003 [P] <Datos de prueba con ADEVA test-data>
-  - **RF:** RF-01 · **Hecho cuando:** dataset aprobado en `approved/test-data/`
+## [Phase 3 — in the artifact language]: US1 — <title> (P1) 🎯 MVP
+- [ ] T004 [P] [US1] <test of ... in `<path>`>
+  - **RF:** RF-01 · **Done when:** <`<test_a>` and `<test_b>` fail; `<test_c>` already passes because of <T00N> (or "all fail")>
+- [ ] T005 [US1] <implement ... in `<path>`>
+  - **RF:** RF-01, RF-02 · **Done when:** <tests of T004 green>
 
-## Fase 3: US1 — <Título> (P1) 🎯 MVP
-- [ ] T004 [P] [US1] Test de <...> en `<ruta>`
-  - **RF:** RF-01 · **Hecho cuando:** fallan `<test_a>` y `<test_b>`; `<test_c>` pasa ya por <T00N> (o "todos fallan")
-- [ ] T005 [US1] Implementar <...> en `<ruta>`
-  - **RF:** RF-01, RF-02 · **Hecho cuando:** tests de T004 en verde
-
-## Fase 4: US2 — <Título> (P2)
+## [Phase 4 — in the artifact language]: US2 — <title> (P2)
 - [ ] T006 [US2] <...>
-  - **RF:** RF-03 · **Hecho cuando:** <...>
+  - **RF:** RF-03 · **Done when:** <...>
 
-## Fase N: Pulido y cierre
-- [ ] T0NN Pruebas diferenciales / por propiedades en `<ruta>` (si el plan las prevé)
-  - **RF:** <RF con exactitud o rangos> · **Hecho cuando:** <N> casos generados contra <oráculo> sin diferencias
-- [ ] T0NN Ejecutar pruebas funcionales de API con `curl` (cualquier plan)
-  - **RF:** <RF con API> · **Hecho cuando:** reporte sin fallos
-- [ ] T0NN Ejecutar pruebas E2E web / móvil ADEVA (requiere el MCP de ADEVA QA)
-  - **RF:** <RF con UI> · **Hecho cuando:** reporte ADEVA sin fallos, o anotada como "no ejecutada: no incluida en el plan" si el MCP no está disponible
-- [ ] T0NN Documentación
-  - **RF:** N/A · **Hecho cuando:** <...>
+## [Phase N: Polish and closing — in the artifact language]
+- [ ] T0NN <differential / property-based tests in `<path>` (if the plan foresees them)>
+  - **RF:** <RF with exactness or ranges> · **Done when:** <<N> generated cases against <oracle> with no differences>
+- [ ] T0NN <run the API functional tests with `curl` (any plan)>
+  - **RF:** <RF with an API> · **Done when:** <report with no failures>
+- [ ] T0NN <run the ADEVA web / mobile E2E tests (requires the ADEVA QA MCP)>
+  - **RF:** <RF with a UI> · **Done when:** <ADEVA report with no failures, or recorded as `not-run: not-in-plan` if the MCP is not available>
+- [ ] T0NN <documentation>
+  - **RF:** N/A · **Done when:** <...>
 
-## Dependencias
-- Setup → Fundacional → Historias en orden de prioridad → Pulido.
-- Dentro de cada historia: tests → modelos → servicios → interfaz.
+## [Dependencies — in the artifact language]
+- [Setup → Foundational → stories in priority order → Polish — in the artifact language].
+- [Within each story: tests → models → services → interface — in the artifact language].
 
-## Cruce de cobertura de valores
-| Valor (SC / caso límite / TC) | Tarea |
+## [Value coverage cross-check — in the artifact language]
+| [Value (SC / edge case / TC) — in the artifact language] | [Task — in the artifact language] |
 | :--- | :--- |
 | <SC-01: 0.01> | <T00N> |

@@ -1,46 +1,59 @@
 ---
-description: "ADEVA SDD fase 7: valida RF por RF con evidencia, code review ADEVA independiente y veredicto final."
-argument-hint: "[work item opcional]"
+description: "ADEVA SDD phase 7: validates RF by RF with evidence, an independent ADEVA code review and a final verdict."
+argument-hint: "[optional work item]"
 ---
 
 # adeva-validate
 
-Entrada del usuario: el texto que el usuario escribió junto al comando
+User input: the text the user typed along with the command
 
-## Reglas
-- Cada RF, SC y CF necesita evidencia concreta (test, reporte ADEVA o verificación manual descrita). Sin evidencia = ⬜ sin verificar.
-- **Revisión independiente.** El code review lo hace un revisor distinto del autor del código: un subagente sin el historial de la implementación, otra sesión, otro modelo o una persona. El revisor recibe el código, la spec, la constitución y los casos aprobados, nunca el razonamiento del autor. Si la capacidad responde que delega la revisión al agente (por ejemplo `mode: delegated_to_user_agent_llm`), esa revisión también debe hacerla un revisor independiente, no tú.
-- **Reproducción.** Antes de reportar un hallazgo del revisor, el autor lo reproduce (prueba, comando o sonda). Lo que no se reproduce se descarta con una nota; no se inventan ni se exageran hallazgos.
-- **Criterio de salida** (los valores salen de la constitución). Una ronda de revisión aprueba solo si se cumplen las tres condiciones: puntaje ≥ mínimo, cero hallazgos Críticos o Altos abiertos, y cada hallazgo Medio con una decisión documentada (corregir o aceptar). Los Bajos pueden quedar como observaciones.
-- **Rondas.** Si la ronda no aprueba, los defectos se vuelven tareas nuevas en `tasks.md`; tras corregirlos se abre otra ronda con un revisor independiente nuevo, centrada en las correcciones y sus regresiones. Al alcanzar el máximo de rondas de la constitución, no abras otra: presenta al responsable las opciones (cerrar con limitaciones aceptadas, abrir `adeva-change` o suspender) y espera su decisión.
-- El veredicto es uno de:
-  - **SPEC CUMPLIDA:** todo está ✅, todas las puertas de calidad aplicables pasan y la revisión fue independiente. Una puerta o prueba registrada como "no ejecutada" por una capacidad con `manual_mode: none` (ver `.adeva/adeva-tools.md`) no aplica: no bloquea este veredicto y queda visible en `validation.md`.
-  - **SPEC CUMPLIDA CON LIMITACIONES ACEPTADAS:** todas las puertas aplicables pasan, la revisión fue independiente y cada elemento que no está ✅ está cubierto por una limitación de la tabla. Ninguna limitación puede ser Crítica ni Alta, y la aceptación la da el responsable de forma explícita (tú nunca aceptas una limitación por tu cuenta).
-  - **CUMPLIMIENTO PARCIAL:** falta alguna puerta aplicable, hay elementos ⚠️ o ⬜ sin limitación aceptada, o no hubo revisión independiente.
-  - **SPEC NO CUMPLIDA:** algún RF ❌ o un hallazgo Crítico o Alto abierto.
-- No corrijas código aquí. Los fallos se convierten en tareas nuevas o en `adeva-change`.
+## Language
+- Always reply in the language of the user's latest message, even though these instructions are in English. Keep code, identifiers and proper nouns as they are.
+- Write artifacts in the artifact language and keep canonical tokens verbatim in English (see *Language* and *Canonical tokens* in `.adeva/adeva-tools.md`).
 
-## Pasos
-1. Prepara la validación:
+## Rules
+- Each RF, SC and CF needs concrete evidence (a test, an ADEVA report or a described manual check). No evidence = ⬜ not verified.
+- An Adeva QA case reported `HEALED` (it passed only after an in-run heal) counts as ⚠️ until the owner approves its heal proposal and the approved plan passes again; it is never ✅ on its own.
+- **Independent review.** The code review is done by a reviewer other than the author of the code: a subagent without the implementation history, another session, another model or a person. The reviewer receives the code, the spec, the constitution and the approved cases, never the author's reasoning. If the capability answers that it delegates the review to the agent (for example `mode: delegated_to_user_agent_llm`), that review must also be done by an independent reviewer, not by you.
+- **Reproduction.** Before reporting a reviewer's finding, the author reproduces it (test, command or probe). What does not reproduce is discarded with a note; findings are never invented or exaggerated.
+- **Exit criterion** (the values come from the constitution). A review round passes only if all three conditions hold: score ≥ minimum, zero open Critical or High findings, and each Medium finding with a documented decision (fix or accept). Low findings may remain as observations.
+- **Rounds.** If the round does not pass, the defects become new tasks in `tasks.md`; once they are fixed, another round opens with a new independent reviewer, focused on the fixes and their regressions. When the constitution's maximum number of rounds is reached, do not open another one: present the owner with the options (close with accepted limitations, open `adeva-change` or suspend) and wait for their decision.
+- The verdict is one of:
+  - **SPEC MET:** everything is ✅, all applicable quality gates pass and the review was independent. A gate or test recorded as `not-run` by a capability with `manual_mode: none` (see `.adeva/adeva-tools.md`) does not apply: it does not block this verdict and stays visible in `validation.md`.
+  - **SPEC MET WITH ACCEPTED LIMITATIONS:** all applicable gates pass, the review was independent and every element that is not ✅ is covered by a limitation in the table. No limitation may be Critical or High, and the acceptance is given explicitly by the owner (you never accept a limitation on your own).
+  - **PARTIAL COMPLIANCE:** an applicable gate is missing, there are ⚠️ or ⬜ elements without an accepted limitation, or there was no independent review.
+  - **SPEC NOT MET:** some RF is ❌ or a Critical or High finding is open.
+- Do not fix code here. Failures become new tasks or `adeva-change`.
+
+## Template (`validation.md`)
+- Canonical markers, verbatim in English: the heading `[SPEC-NNN] <title>`, the section numbers 1 to 8, the IDs `RF-NN`, `SC-NN`, `CF-NN`, the states ✅ (met) · ⚠️ (partial) · ❌ (failed) · ⬜ (not verified), the provider values `mcp QA` · `mcp DEV` · `mcp DevSecOps` · `manual` · `not-run: <reason>`, the severities `Critical` · `High` · `Medium` · `Low`, the code review verdicts, `APPROVE` · `WARN` · `BLOCK`, `**VERDICT:**` with the four verdicts above, and `N/A`.
+- Display text and content placeholders: see *Templates* in `.adeva/adeva-tools.md`.
+- Round (header): if N > 1, reference the commit, score and findings of the previous round.
+- Section 3 (ADEVA evidence): the provider of each capability comes from the verification in `.adeva/adeva-tools.md`. Security, E2E and mobile have no manual mode: without their MCP they are recorded as `not-run: not-in-plan` and do not block.
+- Section 6 (accepted limitations): only for the verdict SPEC MET WITH ACCEPTED LIMITATIONS; none may be Critical or High. Delete the table if there are no limitations.
+- Section 7 (coverage with the Adeva MCPs): only if some capability went to manual mode or was `not-run`. Delete the section if everything went through the MCPs.
+
+## Steps
+1. Prepare the validation:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .adeva/scripts/powershell/check-prerequisites.ps1 -Require "tasks" -Template "validation" -Json
    ```
    ```bash
    bash .adeva/scripts/bash/check-prerequisites.sh --require "tasks" --template "validation" --json
    ```
-   Usa la variante de tu sistema operativo: PowerShell en Windows, bash en macOS o Linux.
-   Usa `TEMPLATE_FILE`. Si ya existe `validation.md` de una ronda anterior, abre la ronda siguiente y deja referencia a la anterior (commit, puntaje y hallazgos).
-2. Verifica que todas las tareas estén `[x]`; si no, lista las pendientes.
-3. Ejecuta la suite de pruebas y la compilación del proyecto; registra la salida.
-4. **Capacidad ADEVA `qa.test-case`:** si aún no hay casos aprobados para la historia, parte del borrador de `adeva-qa` (o redáctalo con la plantilla que devuelve la capacidad con `coverage_type` = `full` y `user_story_file`: felices, límites y errores, al menos uno por RF), envíalo con `work_item_id` = `NNN-nombre` (o el ID real del work item) y llévalo a aprobados con el flujo borrador → aprobación → publicación de `.adeva/adeva-tools.md`.
-5. **Revisión de código** (según `.adeva/adeva-tools.md`), siempre a cargo de un revisor independiente que recibe los archivos tocados según `tasks.md`, la historia y los casos aprobados:
-   - Con la suite QA: capacidad `qa.code-review` con `work_item_id` (o `NNN-nombre` sin work item). El servidor delega la revisión; el revisor la redacta y se envía en `final_code_review_markdown`.
-   - Sin la suite QA pero con DEV: capacidad `dev.pr-review` con `diff` de los cambios de la spec y `report_id` = `NNN-nombre`, como base de la revisión.
-   - Sin ninguna: el revisor la hace en modo manual.
-   En todos los casos el informe, en `code-reviews/<work_item_id>-review.md`, incluye puntaje `X/100` trazado a RF y casos, hallazgos por severidad con evidencia, quién revisó y uno de los veredictos canónicos (`✔ Approved with recommendations`, `⚠ Fix before merge`, `✖ Not approved`). Persístelo y verifícalo según el protocolo.
-6. **Puerta de seguridad** (con la suite DevSecOps disponible): capacidad `devsecops.secret-scanning` sobre los archivos tocados; si el código construye prompts, orquesta agentes o expone tools a un LLM, también `devsecops.sast-llm`; luego `devsecops.security-gate` en modo `application` para consolidar. `BLOCK` cuenta como hallazgo Crítico y `WARN` como Medio en el criterio de salida. Sin la suite, no la simules ni la hagas a mano: regístrala como "no ejecutada: <motivo>" (normalmente "no incluida en el plan") en las secciones 3 y 5 de `validation.md`. No aplica, así que no bloquea el veredicto.
-7. Reproduce cada hallazgo y aplica el criterio de salida. Si la ronda no aprueba, crea las tareas de corrección, registra la ronda en `validation.md` con veredicto parcial o no cumplido y **detente**.
-8. Si quedan hallazgos o elementos ⚠️ que el responsable decida aceptar, regístralos en la tabla de limitaciones con su condición, severidad, decisión, responsable y fecha.
-9. **Capacidad ADEVA `qa.non-functional`** (si el plan la prevé): solo con el veredicto `✔ Approved with recommendations`. Invócala con `work_item_id` y `code_review_markdown` = contenido completo de `code-reviews/<work_item_id>-review.md` (el servidor lo exige), y persiste la propuesta.
-10. Llena `validation.md` RF por RF, criterios, evidencia ADEVA (con el proveedor de cada capacidad: mcp de qué suite, manual o no ejecutada), revisión, puertas, limitaciones y veredicto. Si alguna capacidad fue en manual o quedó no ejecutada, llena también *Cobertura con los MCP de Adeva* con lo que quedó fuera y qué habría aportado cada suite (ver `.adeva/adeva-tools.md`); si todo pasó por los MCP, borra esa sección.
-11. Actualiza estado y fase en `spec.md` y `specs/README.md` (Cumplida / Cumplida con limitaciones / Parcial / No cumplida).
+   Use the variant for your operating system: PowerShell on Windows, bash on macOS or Linux.
+   Use `TEMPLATE_FILE`. If a `validation.md` from a previous round already exists, open the next round and leave a reference to the previous one (commit, score and findings).
+2. Check that every task is `[x]`; if not, list the pending ones.
+3. Run the test suite and the project build; record the output.
+4. **ADEVA capability `qa.test-case`:** if there are no approved cases for the story yet, start from the draft of `adeva-qa` (or write it with the template the capability returns with `coverage_type` = `full` and `user_story_file`: happy paths, boundaries and errors, at least one per RF), send it with `work_item_id` = `NNN-name` (or the real work item ID) and take it to approved with the draft → approval → publication flow of `.adeva/adeva-tools.md`.
+5. **Code review** (per `.adeva/adeva-tools.md`), always by an independent reviewer who receives the files touched according to `tasks.md`, the story and the approved cases:
+   - With the QA suite: capability `qa.code-review` with `work_item_id` (or `NNN-name` without a work item). The server delegates the review; the reviewer writes it and it is sent in `final_code_review_markdown`.
+   - Without the QA suite but with DEV: capability `dev.pr-review` with the `diff` of the spec's changes and `report_id` = `NNN-name`, as the basis for the review.
+   - With neither: the reviewer does it in manual mode.
+   In every case the report, in `.adeva/approved/code-review/<work_item_id>-review.md`, includes a score `X/100` traced to RFs and cases, findings by severity with evidence, who reviewed, and one of the canonical verdicts (`✔ Approved with recommendations`, `⚠ Fix before merge`, `✖ Not approved`). Persist and verify it per the protocol.
+6. **Security gate** (with the DevSecOps suite available): capability `devsecops.secret-scanning` on the touched files; if the code builds prompts, orchestrates agents or exposes tools to an LLM, also `devsecops.sast-llm`; then `devsecops.security-gate` in `application` mode to consolidate. `BLOCK` counts as a Critical finding and `WARN` as a Medium one in the exit criterion. Without the suite, do not simulate it or do it by hand: record it as `not-run: <reason>` (usually `not-run: not-in-plan`) in sections 3 and 5 of `validation.md`. It does not apply, so it does not block the verdict.
+7. Reproduce each finding and apply the exit criterion. If the round does not pass, create the fix tasks, record the round in `validation.md` with a PARTIAL COMPLIANCE or SPEC NOT MET verdict and **stop**.
+8. If findings or ⚠️ elements remain that the owner decides to accept, record them in the limitations table with their condition, severity, decision, owner and date.
+9. **ADEVA capability `qa.non-functional`** (if the plan foresees it): only with the verdict `✔ Approved with recommendations`. Invoke it with `work_item_id` and `approved_code_review_markdown` = the full content of `.adeva/approved/code-review/<work_item_id>-review.md` exactly as it is on disk, including its `adeva_approval` front-matter (the server verifies the signature), and persist the proposal.
+10. Fill in `validation.md` RF by RF: criteria, ADEVA evidence (with the provider of each capability: `mcp` of which suite, `manual` or `not-run`), review, gates, limitations and verdict. If any capability went to manual mode or was `not-run`, also fill in section 7 (coverage with the Adeva MCPs) with what was left out and what each suite would have added (see `.adeva/adeva-tools.md`); if everything went through the MCPs, delete that section.
+11. Update the status and the phase in `spec.md` and `specs/README.md` (`met` / `met-with-limitations` / `partial` / `not-met`).

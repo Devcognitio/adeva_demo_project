@@ -1,127 +1,175 @@
-# Contrato de herramientas ADEVA
+# ADEVA tools contract
 
-Los comandos de ADEVA SDD nunca llaman a una herramienta concreta: piden una **capacidad** (`qa.user-story`, `dev.impact-analysis`, `devsecops.security-gate`…). Dos archivos la resuelven:
+Always reply in the language of the user's latest message, even though these instructions are in English. Keep code, identifiers and proper nouns as they are.
 
-- [`adeva-capabilities.json`](adeva-capabilities.json): **catálogo** de capacidades, suites y proveedores. Lo mantiene el kit y se reemplaza al actualizarlo; no lo edites en el proyecto.
-- [`adeva-tools.json`](adeva-tools.json): **configuración** del proyecto (`provider`, `resolution_order`, `language` y qué `suites` usar). Se conserva al reinstalar. Si es de la versión 1.x y trae su propio catálogo (`capabilities`, `providers`), ignora ese catálogo: el vigente es `adeva-capabilities.json`.
+ADEVA SDD commands never call a specific tool: they ask for a **capability** (`qa.user-story`, `dev.impact-analysis`, `devsecops.security-gate`…). Two files resolve it:
 
-Hay tres suites, cada una con su servidor MCP: **ADEVA QA** (`qa.*`), **ADEVA DEV** (`dev.*`) y **ADEVA DevSecOps** (`devsecops.*`). ADEVA SDD es gratuito y funciona completo sin ellas; los MCP de Adeva vienen con los planes de pago. Sin la suite, cada capacidad sigue su `manual_mode` en el catálogo:
+- [`adeva-capabilities.json`](adeva-capabilities.json): **catalog** of capabilities, suites and providers. The kit maintains it and replaces it on every update; do not edit it in the project.
+- [`adeva-tools.json`](adeva-tools.json): the project's **configuration** (`provider`, `resolution_order`, `language` and which `suites` to use). It is kept on reinstall. If it is from version 1.x and carries its own catalog (`capabilities`, `providers`), ignore that catalog: the current one is `adeva-capabilities.json`.
 
-- **`equivalent`:** el agente produce el artefacto equivalente (modo manual), con las mismas reglas y rutas.
-- **`none`** (seguridad de DevSecOps, E2E web y móvil): no se simula. Se registra como **"no ejecutada: <motivo>"** donde la fase lo pida (tarea, plan o `validation.md`) y **nunca bloquea** una fase ni el veredicto. El motivo es el estado real de la suite: "no incluida en el plan" si no está instalada o el plan no la trae; "MCP con error" o "sin permiso" si debería estar y falló (avísalo para reintentar más tarde).
+There are three suites, each with its own MCP server: **ADEVA QA** (`qa.*`), **ADEVA DEV** (`dev.*`) and **ADEVA DevSecOps** (`devsecops.*`). ADEVA SDD is free and works fully without them; the Adeva MCPs come with the paid plans. Without the suite, each capability follows its `manual_mode` in the catalog:
 
-## Servidores MCP de Adeva
+- **`equivalent`:** the agent produces the equivalent artifact (manual mode), with the same rules and paths.
+- **`none`** (DevSecOps security, web E2E and mobile): it is not simulated. It is recorded as **`not-run: <reason>`** wherever the phase asks for it (task, plan or `validation.md`) and it **never blocks** a phase or the verdict. The reason is the real state of the suite: `not-in-plan` if it is not installed or the plan does not include it; `mcp-error` or `no-permission` if it should be there and failed (say so, so that the user can retry later).
 
-Son servidores remotos (HTTPS) con inicio de sesión OAuth 2.0 + PKCE y la cuenta Devco.
+## Language
 
-| Suite | Servidor | Conector en claude.ai | Nombre sugerido (`claude mcp add`) | Herramientas que usa ADEVA SDD |
+- **Chat:** always reply in the language of the user's latest message.
+- **Artifact language:** artifacts (constitution, `SYSTEM_CONTEXT.md`, specs, reviews, plans, tasks, change logs, validations, stories, test cases and reports) are written in the `language` of `adeva-tools.json` when the project sets one (for example `"es"`: the project's convention). With `"auto"` (the default) or without the field, the artifact language is the language of the user's latest message. When you edit an existing artifact, keep its language: never mix languages within one artifact. `language` in `adeva-tools.json` is the single source of the artifact language: the constitution's *Language* section records the same value; if they differ, follow `adeva-tools.json` and tell the user so they can align the constitution.
+- **MCP calls:** pass the artifact language as `preferred_language` (an ISO code such as `es`, `en` or `pt`; with `"auto"`, the code of the user's language).
+- **Canonical tokens** (statuses, verdicts, markers) are written and read verbatim in English in every language; there are no translated or legacy forms. Projects installed with a kit older than 0.6.0 must be reinstalled before use (see the README).
+
+### Templates
+
+The templates in `.adeva/templates/` separate canonical markers from display text:
+
+- **Canonical markers** are read by scripts, commands or servers: they stay verbatim, in English. Each command lists the markers of the template it uses.
+- **Display text** is every placeholder of the form `[… — in the artifact language]`: replace the whole placeholder with that text written in the artifact language (for example, `## 1. [Business context and problem — in the artifact language]` becomes `## 1. Contexto y problema de negocio` in a Spanish project).
+- **Content placeholders** `<…>` describe what to write: replace them with real content in the artifact language.
+- The `[SPEC-NNN] <title>` heading is filled in by the scripts with the spec's ID and title; keep it.
+
+### Canonical tokens
+
+| Group | Canonical token |
+| :--- | :--- |
+| Not executed | `not-run: <reason>` |
+| Reason | `not-in-plan` |
+| Reason | `mcp-error` |
+| Reason | `no-permission` |
+| Provider | `manual` |
+| Suite state | `available` · `not-installed` · `no-permission` · `mcp-error` · `disabled` · `unverified` |
+| Provider status (catalog) | `available` · `pending` |
+| Spec status | `draft` · `in-qa` · `approved` · `in-implementation` · `met` · `met-with-limitations` · `partial` · `not-met` · `suspended` |
+| Spec phase | `1. Constitution` · `2. Spec` · `2b. Clarify` · `3. QA` · `4. Plan` · `5. Tasks` · `5b. Analyze` · `6. Implementation` · `7. Validation` · `8. Change` |
+| Spec fields | `Work item` · `Status` · `Author` · `Created` · `Approved` · `ADEVA story` |
+| Pending field value | `pending` |
+| Clarifications | `### Session YYYY-MM-DD` · `- Q: … → A: …` |
+| Task field | `Done when` |
+| Change status | `proposed` · `approved` · `rejected` |
+| Constitution Check | `PASS` · `FAIL` |
+| Adeva QA result (test case) | `PASS` · `HEALED` · `FAIL` · `BLOCKED` · `NOT EXECUTED` |
+| Adeva QA credential reference | `secret:NAME` (an environment variable name; never the value) |
+| Severity (review) | `Critical` · `High` · `Medium` · `Low` |
+| Verdict | `SPEC MET` · `SPEC MET WITH ACCEPTED LIMITATIONS` · `PARTIAL COMPLIANCE` · `SPEC NOT MET` |
+| Verdict label | `VERDICT` |
+| Constitution footer | `Version` · `Ratified` · `Last amended` |
+
+## Adeva MCP servers
+
+They are remote servers (HTTPS) with OAuth 2.0 + PKCE sign-in and the Devco account.
+
+| Suite | Server | claude.ai connector | Suggested name (`claude mcp add`) | Tools that ADEVA SDD uses |
 | :--- | :--- | :--- | :--- | :--- |
-| QA | `adeva-mcp-qa` | Adeva QA | `adeva-qa` | `adeva-system-context`, `adeva-user-story`, `adeva-test-case`, `adeva-test-data`, `adeva-code-review`, `adeva-non-functional`, `adeva-api-testing`, `adeva-functional-automation`, `adeva-mobile-functional` |
+| QA | `adeva-mcp-qa` | Adeva QA | `adeva-qa` | `adeva-qa-system-context`, `adeva-user-story`, `adeva-test-case`, `adeva-test-data`, `adeva-code-review`, `adeva-non-functional`, `adeva-api-testing`, `adeva-functional-automation`, `adeva-mobile-functional` |
 | DEV | `adeva-mcp-dev` | Adeva Dev | `adeva-dev` | `adeva-impact-analysis`, `adeva-test-generator`, `adeva-pr-review` |
 | DevSecOps | `adeva-mcp-devsecops` | Adeva DevSecOps | `adeva-devsecops` | `secret_scanning`, `sast_llm`, `security_gate` |
 
-Cómo conectarlos (el endpoint lo entrega Devco):
-- **ADEVA CLI:** se conectan solos según el plan de la cuenta (`free` ninguno; `basic`, `pro` y `enterprise` uno, dos o tres). `/whoami` muestra el plan y `/sdd status` el estado de cada MCP.
-- **Claude Code:** `claude mcp add --transport http <nombre sugerido> <endpoint>`; el primer uso abre el inicio de sesión.
-- **claude.ai y Cowork:** agrega el conector desde la configuración de conectores.
-- **Otros agentes:** agrega un servidor MCP remoto por HTTP con el endpoint en la configuración de MCP del agente.
+How to connect them (Devco provides the endpoint):
+- **ADEVA CLI:** they connect on their own according to the account's plan (`free` none; `basic`, `pro` and `enterprise` one, two or three). `/whoami` shows the plan and `/sdd status` the state of each MCP.
+- **Claude Code:** `claude mcp add --transport http <suggested name> <endpoint>`; the first use opens the sign-in.
+- **claude.ai and Cowork:** add the connector from the connectors settings.
+- **Other agents:** add a remote HTTP MCP server with the endpoint in the agent's MCP configuration.
 
-Después, `adeva-tools` confirma qué suites quedaron disponibles.
+Afterwards, `adeva-tools` confirms which suites became available.
 
-### Qué agrega cada suite
+### What each suite adds
 
-| Suite | Sin el MCP (gratis) | Con el MCP (planes de pago) |
+| Suite | Without the MCP (free) | With the MCP (paid plans) |
 | :--- | :--- | :--- |
-| **QA** | El agente redacta historia, casos, contexto, datos de prueba y code review con las reglas del kit; los artefactos quedan locales. Las pruebas E2E web y móviles no se ejecutan. | Plantillas y QA Framework de Devco; cada artefacto validado por el servidor (marcadores, aprobación humana); flujo de publicación a Jira, Confluence, Azure DevOps, GitHub, GitLab o Slack; code review con la rúbrica X/100 del servidor; pruebas E2E web (Playwright) y móviles (Maestro); datos de prueba con acceso controlado a la base de datos; propuesta de pruebas de rendimiento y carga (K6). |
-| **DEV** | El agente analiza el impacto de un cambio y propone pruebas por su cuenta. | Metodologías de Devco para análisis de impacto, generación de pruebas (normales, límite y error) y revisión de PR, con reportes trazables en `reports/`. |
-| **DevSecOps** | La puerta de seguridad no se ejecuta: queda visible como "no incluida en el plan". | Detección de secretos, SAST de integraciones con LLM (OWASP LLM Top 10) y security gate APPROVE / WARN / BLOCK antes de cerrar cada spec. |
+| **QA** | The agent writes the story, cases, context, test data and code review with the kit's rules; the artifacts stay local. Web and mobile E2E tests are not run. | Devco's templates and QA Framework; every artifact validated by the server (markers, human approval); publication flow to Jira, Confluence, Azure DevOps, GitHub, GitLab or Slack; code review with the server's X/100 rubric; web (Playwright) and mobile (Maestro) E2E tests; test data with controlled database access; performance and load test proposal (K6). |
+| **DEV** | The agent analyzes the impact of a change and proposes tests on its own. | Devco methodologies for impact analysis, test generation (normal, boundary and error) and PR review, with traceable reports in `.adeva/reports/`. |
+| **DevSecOps** | The security gate is not run: it stays visible as `not-in-plan`. | Secret detection, SAST of LLM integrations (OWASP LLM Top 10) and an APPROVE / WARN / BLOCK security gate before closing each spec. |
 
-### Cómo comunicarlo al usuario
+### How to tell the user
 
-El objetivo es que el usuario sepa qué está dejando de obtener, sin interrumpir su trabajo:
+The goal is for the user to know what they are missing, without interrupting their work:
 
-- **En `adeva-tools`:** muestra la tabla anterior para las suites no disponibles.
-- **La primera vez en la sesión** que una capacidad va a modo manual o queda "no ejecutada", di en una línea qué habría hecho el MCP y que viene con los planes de pago. No lo repitas en la misma sesión.
-- **Al cerrar una validación** con algo "no ejecutado" o en manual, deja la sección *Cobertura con los MCP de Adeva* de `validation.md` con lo que quedó fuera.
-- Sé factual: no exageres, no insistas y nunca condiciones ni bloquees el trabajo por no tener un plan.
+- **In `adeva-tools`:** show the table above for the suites that are not available.
+- **The first time in the session** that a capability goes to manual mode or is `not-run`, say in one line what the MCP would have done and that it comes with the paid plans. Do not repeat it in the same session.
+- **When closing a validation** with something `not-run` or in manual mode, fill in section 7 (coverage with the Adeva MCPs) of `validation.md` with what was left out.
+- Be factual: do not exaggerate, do not insist, and never condition or block the work for not having a plan.
 
-## Verificación de herramientas ADEVA
+## ADEVA tools verification
 
-Antes de la primera capacidad de una sesión (y siempre en `adeva-tools`), determina el estado de cada suite habilitada en `adeva-tools.json`. No inventes estados.
+Before the first capability of a session (and always in `adeva-tools`), determine the state of each suite enabled in `adeva-tools.json`. Do not invent states.
 
-1. **Si eres ADEVA CLI**, el estado ya viene en tus instrucciones de sistema (*Adeva MCP status*): úsalo tal cual, no lo deduzcas. Depende del plan de la cuenta; en el plan `free` no hay ningún MCP de Adeva y todas las capacidades van a manual.
-2. **En cualquier otro agente**, revisa tus herramientas disponibles:
-   - **Instalada:** tienes herramientas de un servidor cuyo nombre contiene alguno de los `server_hints` de la suite (por ejemplo `mcp__claude_ai_Adeva_QA__adeva-user-story`), y entre ellas está su `marker_tool`.
-   - **Disponible:** está instalada y su conexión no muestra error. Que una herramienta aparezca listada significa que el agente ya se conectó y se autenticó con ese servidor.
-   - **Sin permiso:** la primera invocación responde 401, 403 o que el plan no incluye ese MCP. Solo se sabe al invocar.
-   - Si no puedes listar tus herramientas, dilo y marca la suite como **no verificada**: se confirma en la primera invocación.
-3. Estados posibles: `disponible`, `no instalada`, `sin permiso`, `con error`, `deshabilitada` (en `adeva-tools.json`) y `no verificada`. Con cualquiera distinto de `disponible`, sus capacidades siguen su `manual_mode`; el estado es el motivo que se registra.
-4. Con una suite no disponible, sus capacidades siguen su `manual_mode` (modo manual o "no incluida en el plan"). Indícalo una vez por sesión, sin insistir (ver *Cómo comunicarlo al usuario*), junto con qué agrega y cómo obtenerla: los MCP de Adeva vienen con los planes de pago; en ADEVA CLI, con un plan que incluya ese MCP (`/whoami` muestra el plan); en otros agentes, agregando el servidor MCP en su configuración (en Claude, el conector de claude.ai o `claude mcp add`) con la URL que entrega Devco.
+1. **If you are ADEVA CLI**, the state already comes in your system instructions (*Adeva MCP status*): use it as is, do not deduce it. It depends on the account's plan; on the `free` plan there is no Adeva MCP and every capability goes to manual.
+2. **In any other agent**, check your available tools:
+   - **Installed:** you have tools from a server whose name contains one of the suite's `server_hints` (for example `mcp__claude_ai_Adeva_QA__adeva-user-story`), and its `marker_tool` is among them.
+   - **Available:** it is installed and its connection shows no error. A listed tool means that the agent already connected and authenticated with that server.
+   - **No permission:** the first invocation answers 401, 403 or that the plan does not include that MCP. It is only known when invoking.
+   - If you cannot list your tools, say so and mark the suite as `unverified`: it is confirmed on the first invocation.
+3. Possible states: `available`, `not-installed`, `no-permission`, `mcp-error`, `disabled` (in `adeva-tools.json`) and `unverified`. With any state other than `available`, its capabilities follow their `manual_mode`; the state is the reason that is recorded.
+4. With a suite that is not available, its capabilities follow their `manual_mode` (manual mode or `not-in-plan`). Say so once per session, without insisting (see *How to tell the user*), together with what it adds and how to get it: the Adeva MCPs come with the paid plans; in ADEVA CLI, with a plan that includes that MCP (`/whoami` shows the plan); in other agents, by adding the MCP server to their configuration (in Claude, the claude.ai connector or `claude mcp add`) with the URL that Devco provides.
 
-## Cómo resolver una capacidad (instrucciones para el agente)
+## How to resolve a capability (instructions for the agent)
 
-1. Lee `adeva-tools.json`. Si `provider` es distinto de `auto`, usa ese proveedor y no pruebes otros. Si la suite de la capacidad está en `false`, usa manual.
-2. Con `provider: auto`, prueba en el orden de `resolution_order` **solo los proveedores con `status: "disponible"`** en `adeva-capabilities.json`; los demás (por ejemplo `pendiente`) se omiten sin intentarlos:
-   1. **adeva-cli:** ejecuta el comando `detect`. Si responde, invoca la capacidad con su campo `cli` (o con `providers.adeva-cli.invoke`), pasando las entradas en un archivo JSON temporal (`--input`) y leyendo la salida `--json`. Si **tú eres ADEVA CLI**, no te invoques como proceso: usa el paso **mcp** con tus herramientas.
-   2. **mcp:** si la suite está **disponible** (ver la verificación), usa la herramienta de **ese servidor** cuyo nombre es o termina en el campo `mcp` de la capacidad. Cada agente le pone su prefijo (`adeva-qa__adeva-user-story` en ADEVA CLI, `mcp__<servidor>__adeva-user-story` en Claude Code). Nunca uses una herramienta de otra suite con el mismo nombre: `adeva-system-context` existe en QA y en DEV, y `qa.system-context` es la de QA. Llámala con las entradas de la capacidad (`inputs`) más `project_root` (raíz del proyecto) y `preferred_language` (`language`).
-   3. **manual:** si la capacidad tiene `manual_mode: "equivalent"`, produce tú el artefacto equivalente, en la ruta de `produces`, siguiendo las mismas reglas de borrador y aprobación. Si tiene `manual_mode: "none"`, no la simules ni inventes su resultado: regístrala como "no ejecutada: <motivo>" (ver arriba) y continúa.
-3. **Cuándo pasar al siguiente proveedor y cuándo detenerse:**
-   - Pasa al siguiente (e infórmalo) si el proveedor **no ofrece la capacidad**: la suite no está instalada, la herramienta no existe o la rechaza por permisos o por plan (401, 403, "el plan no incluye este MCP").
-   - Si la herramienta responde que **falta un requisito suyo** (por ejemplo `blocked_missing_code_review_approval`), corrige la entrada según su mensaje y vuelve a llamarla; no cambies de proveedor.
-   - Detente y reporta, sin cambiar de proveedor, si la capacidad existe pero **falla al ejecutarse** (error interno, error a mitad del flujo). Cambiar de proveedor a mitad de un borrador mezcla artefactos de dos orígenes.
-4. Antes de invocar, verifica `requires`: si falta un artefacto previo aprobado, detente e indica qué capacidad o comando lo genera.
-5. Lee las `notes` de la capacidad: dicen qué exige el servidor.
-6. Informa siempre al usuario qué proveedor usaste (adeva-cli, mcp de qué suite o manual).
+1. Read `adeva-tools.json`. If `provider` is not `auto`, use that provider and do not try others. If the capability's suite is `false`, use manual.
+2. With `provider: auto`, try in the order of `resolution_order` **only the providers with `status: "available"`** in `adeva-capabilities.json`; the others (for example `pending`) are skipped without trying them:
+   1. **adeva-cli:** run the `detect` command. If it answers, invoke the capability with its `cli` field (or with `providers.adeva-cli.invoke`), passing the inputs in a temporary JSON file (`--input`) and reading the `--json` output. If **you are ADEVA CLI**, do not invoke yourself as a process: use the **mcp** step with your tools.
+   2. **mcp:** if the suite is **available** (see the verification), use the tool of **that server** whose name is or ends with the capability's `mcp` field. Each agent adds its own prefix (`adeva-qa__adeva-user-story` in ADEVA CLI, `mcp__<server>__adeva-user-story` in Claude Code). Never use a tool from another suite: `qa.system-context` is `adeva-qa-system-context` (QA), not `adeva-dev-system-context` (DEV). Call it with the capability's inputs (`inputs`) plus `project_root` (project root) and `preferred_language` (the artifact language, see *Language*).
+      - **Signed approvals (Adeva QA):** every approved file starts with an `adeva_approval` front matter signed by the server. Write it as is and do not edit it afterwards. When a capability asks for an `approved_*_markdown` (story, cases, code review, test data), send the full file read from disk. If the server answers `blocked_invalid_approval`, ask the user to approve it again; never rebuild it.
+   3. **manual:** if the capability has `manual_mode: "equivalent"`, produce the equivalent artifact yourself, at the `produces` path, following the same draft and approval rules. If it has `manual_mode: "none"`, do not simulate it or invent its result: record it as `not-run: <reason>` (see above) and continue.
+3. **When to move to the next provider and when to stop:**
+   - Move to the next one (and say so) if the provider **does not offer the capability**: the suite is not installed, the tool does not exist, or it rejects the call because of permissions or the plan (401, 403, "the plan does not include this MCP").
+   - If the tool answers that **one of its own requirements is missing** (for example `blocked_missing_code_review_approval`), fix the input according to its message and call it again; do not change provider.
+   - Stop and report, without changing provider, if the capability exists but **fails while running** (internal error, error in the middle of the flow). Changing provider in the middle of a draft mixes artifacts from two origins.
+4. Before invoking, check `requires`: if an approved prior artifact is missing, stop and say which capability or command generates it.
+5. Read the capability's `notes`: they say what the server requires.
+6. Always tell the user which provider you used (adeva-cli, mcp of which suite, or manual).
 
-## Protocolo de persistencia (quién escribe los archivos)
+## Persistence protocol (who writes the files)
 
-Una herramienta ADEVA no garantiza que el archivo quede en disco. Los servidores MCP preparan el contenido y devuelven un *handoff* con campos como `content_to_persist`, `output_path`, `target_output_path` y `saved_to_disk: false`; **escribirlo es trabajo del agente**. Con cualquier proveedor:
+An ADEVA tool does not guarantee that the file ends up on disk. The MCP servers prepare the content and return a *handoff* with fields such as `content_to_persist`, `output_path`, `target_output_path` and `saved_to_disk: false`; **writing it is the agent's job**. With any provider:
 
-1. Lee la respuesta completa de la herramienta, incluidas las instrucciones del *handoff* (`agent_handoff`, `instruction`).
-2. Si trae contenido para persistir (`content_to_persist`, `files` o similar), escríbelo exactamente en la ruta indicada (`output_path` o `target_output_path`), sin resumir ni reformatear. Respeta los marcadores canónicos en inglés (`Status: DRAFT`, `[ ] Approved`…).
-3. Si la respuesta indica `saved_to_disk: true`, no lo reescribas.
-4. **Verifica releyendo** el archivo: existe, no está vacío y contiene los marcadores esperados. Si falla, repórtalo y no avances de fase.
-5. Si la herramienta pide que el agente genere el contenido (por ejemplo `mode: delegated_to_user_agent_llm`, o las herramientas de DEV y DevSecOps, que entregan metodología y plantilla), generarlo es tu tarea: sigue su plantilla y devuélveselo en el campo de borrador o final que indique, o escribe el reporte en su `target_output_path`. Para `qa.code-review`, esa generación la hace un revisor independiente (ver `adeva-validate`).
-6. Algunas herramientas piden inspeccionar el proyecto solo con lectura de archivos y sin shell; respétalo mientras dure la invocación.
+1. Read the tool's full response, including the *handoff* instructions (`agent_handoff`, `instruction`).
+2. If it carries content to persist (`content_to_persist`, `files` or similar), write it exactly at the given path (`output_path` or `target_output_path`), without summarizing or reformatting. Respect the canonical English markers (`Status: DRAFT`, `[ ] Approved`…).
+3. If the response says `saved_to_disk: true`, do not write it again.
+4. **Verify by re-reading** the file: it exists, it is not empty and it contains the expected markers. If that fails, report it and do not move to the next phase.
+5. If the tool asks the agent to generate the content (for example `mode: delegated_to_user_agent_llm`, or the DEV and DevSecOps tools, which deliver a methodology and a template), generating it is your task: follow its template and return it in the draft or final field it indicates, or write the report at its `target_output_path`. For `qa.code-review`, that generation is done by an independent reviewer (see `adeva-validate`).
+6. Some tools ask to inspect the project only by reading files and without a shell; respect that for the duration of the invocation.
 
-## Flujo borrador → aprobación → publicación
+## Draft → approval → publication flow
 
-Todas las capacidades que producen artefactos aprobables (`qa.user-story`, `qa.test-case`, `qa.test-data`…) siguen el mismo ciclo. Los comandos lo referencian en vez de repetirlo. Los reportes de DEV y DevSecOps no se aprueban: se persisten y se citan como evidencia.
+Every capability that produces approvable artifacts (`qa.user-story`, `qa.test-case`, `qa.test-data`…) follows the same cycle. The commands reference it instead of repeating it. DEV and DevSecOps reports are not approved: they are persisted and cited as evidence.
 
-| Paso | Qué hace el agente | Entradas MCP típicas | Resultado |
+| Step | What the agent does | Typical MCP inputs | Result |
 | :--- | :--- | :--- | :--- |
-| 1. Borrador | Invoca la capacidad con las entradas de negocio y un **nombre derivado de la spec** (ver abajo). Persiste y verifica. | `draft_*_markdown`, `story_name` / `draft_story_name`, `work_item_id` | `proposals/<tipo>/<slug>.md` con `Status: DRAFT` |
-| 2. Revisión | Muestra el borrador al usuario y aplica sus cambios con nuevas llamadas de borrador. Nunca apruebes por tu cuenta. | `draft_*_markdown` | Borrador actualizado |
-| 3. Aprobación | Con un "aprobar" explícito, pregunta el destino de publicación y el work item, marca `[x] Approved` y envía el contenido **completo**. | `approved: true`, `final_*_markdown`, `publish_target`, `publish_reference` | `approved/<tipo>/<ID>-<slug>-<timestamp>.md`; el borrador se elimina |
-| 4. Registro | Anota la ruta aprobada en la spec (por ejemplo, el campo **Historia ADEVA**) y verifica que el borrador ya no esté en `proposals/`. | — | Trazabilidad spec ↔ artefacto |
+| 1. Draft | Invokes the capability with the business inputs and a **name derived from the spec** (see below). Persists and verifies. | `draft_*_markdown`, `story_name` / `draft_story_name`, `work_item_id` | `.adeva/proposals/<type>/<slug>.md` with `Status: DRAFT` |
+| 2. Review | Shows the draft to the user and applies their changes with new draft calls. Never approve on your own. | `draft_*_markdown` | Updated draft |
+| 3. Approval | With an explicit "approve", asks for the publication target and the work item, marks `[x] Approved` and sends the **full** content. Writes the approved file, then follows `publish_instructions`. | `approved: true`, `final_*_markdown`, `publish_target`, `publish_reference` | `.adeva/approved/<type>/<ID>-<slug>-<timestamp>.md`; the draft stays in `.adeva/proposals/` as the audit trail |
+| 4. Record | Writes the approved path in the spec (for example, the **ADEVA story** field) and the work item id the publication returned. Never deletes or edits the draft. | — | Spec ↔ artifact traceability |
 
-Destinos válidos de `publish_target`: `jira`, `confluence`, `azure-devops`, `github`, `gitlab`, `slack`, `solo-local`. Con `solo-local` el ID del archivo es `LOCAL`.
+Valid `publish_target` values: `jira`, `confluence`, `azure-devops`, `github`, `gitlab`, `slack`, `solo-local` (server identifiers: send them as they are). With `solo-local` the file ID is `LOCAL`. It is required for `qa.user-story` and `qa.test-case`, and optional for `qa.api-testing` and `qa.test-data` (default `solo-local`).
 
-### Nombres de los artefactos
-Pasa siempre el nombre corto de la spec (`NNN-nombre`, por ejemplo `001-calculadora-tarifa-envio`) en la entrada `name_input` de la capacidad: `story_name` / `final_story_name` en `qa.user-story`; `work_item_id` en `qa.test-case`, `qa.code-review`, `qa.non-functional` y las pruebas funcionales (o el ID real de Jira o similar si existe); `report_id` en las de DEV. El servidor de QA nombra los casos de prueba con `work_item_id`: sin él, todos los borradores caen en `proposals/test-cases/test-cases.md`. Si la herramienta igual devuelve una ruta genérica sin nombre y ya existe un borrador de otra spec en esa ruta, detente y avisa antes de sobrescribirlo.
+**Publication is tracker-agnostic.** The approved response carries `publish_instructions`, written by artifact role (the story work item, one child item per test case, a child item "API test plan" with reports as comments, one summary comment for test data) in the target's terms. Publish through the connection to that tracker that the team configured beforehand for the project: its MCP server, REST API or CLI. If there is none in this session, stop and tell the user; never fall back to another target or connection.
 
-## Reglas comunes a todos los proveedores
+### Artifact names
+Always pass the spec's short name (`NNN-name`, for example `001-shipping-rate-calculator`) in the capability's `name_input` input: `story_name` / `final_story_name` in `qa.user-story`; `work_item_id` in `qa.test-case`, `qa.code-review`, `qa.non-functional` and the functional tests (or the real Jira or similar ID if there is one); `report_id` in the DEV ones. The QA server names the test cases with `work_item_id`: without it, every draft ends up in `.adeva/proposals/test-cases/test-cases.md`. If the tool still returns a generic path without a name and a draft from another spec already exists at that path, stop and warn before overwriting it.
 
-- **Borrador primero:** todo artefacto aprobable nace en `proposals/` y pasa a `approved/` solo con aprobación explícita del usuario (ver el flujo anterior).
-- **Publicación:** al aprobar, pregunta el destino y el work item.
-- **Datos:** ninguna inserción o limpieza en base de datos sin aprobación manual.
-- **Pruebas funcionales:** API solo con `curl` directo (en cualquier plan, también en manual); E2E web y móvil solo mediante el MCP de ADEVA QA, sin generar scripts locales de automatización. Sin ese MCP, las E2E y móviles quedan "no ejecutadas: <motivo>" y no bloquean.
-- **Idioma:** todos los artefactos en el idioma de `language`.
+## Rules common to all providers
 
-## Convención propuesta para ADEVA CLI
+- **Adeva MCP paths:** they write their artifacts under `.adeva/` (`proposals/`, `approved/`, `reports/`, `inventory/`); always use the path the tool returns. In older projects those files may be at the root (`approved/`, `proposals/`, `code-reviews/`, `adeva-reports/`): look for them there if they are not under `.adeva/`.
+- **Draft first:** every approvable artifact is born in `.adeva/proposals/` and moves to `.adeva/approved/` only with the user's explicit approval (see the flow above).
+- **Publication:** when approving, ask for the target and the work item.
+- **Data:** no database insert or cleanup without manual approval.
+- **Functional tests:** API only with direct `curl` (on any plan, also in manual mode); web and mobile E2E only through the ADEVA QA MCP, without generating local automation scripts. Without that MCP, E2E and mobile tests are recorded as `not-run: <reason>` and do not block.
+- **Language:** every artifact in the artifact language (see *Language*).
 
-ADEVA CLI ya existe como agente de terminal y trae ADEVA SDD integrado (`adeva sdd init`, comandos `/adeva-*`); ahí las capacidades se resuelven por **mcp** con las herramientas que el CLI conecta según el plan. Lo que sigue pendiente es su **modo de capacidades por línea de comandos**, para que *otros* agentes lo usen como proveedor. Hasta que exista, `providers.adeva-cli.status` es `pendiente` y se omite. El kit asume esta interfaz (a validar con su equipo):
+## Proposed convention for ADEVA CLI
+
+ADEVA CLI already exists as a terminal agent and ships ADEVA SDD built in (`adeva sdd init`, `/adeva-*` commands); there, capabilities are resolved by **mcp** with the tools the CLI connects according to the plan. What is still pending is its **command-line capability mode**, so that *other* agents can use it as a provider. Until it exists, `providers.adeva-cli.status` is `pending` and it is skipped. The kit assumes this interface (to be validated with its team):
 
 ```text
-adeva <suite> <capacidad> --project-root <ruta> --lang <es|en|pt> --input <entradas.json> [--approve] [--publish-target <destino>] --json
+adeva <suite> <capability> --project-root <path> --lang <es|en|pt> --input <inputs.json> [--approve] [--publish-target <target>] --json
 ```
 
-- `<suite>`: `qa`, `dev`, `devsecops`  · `<capacidad>`: el nombre tras el punto (`user-story`, `impact-analysis`…).
-- `--input`: las mismas entradas (`inputs`) que recibe la herramienta MCP equivalente.
-- Salida `--json` esperada: `{ "status": "draft|approved|error", "files": ["<rutas>"], "handoff": "<instrucciones para el agente>", "score": <opcional> }`.
-- Código de salida distinto de 0 = error; el agente lo reporta y no continúa.
-- Propuesta para el equipo de ADEVA CLI: que el CLI escriba los archivos él mismo y los liste en `files`, o que devuelva `content_to_persist` + `output_path` como el MCP. En ambos casos el agente aplica el protocolo de persistencia (en el primero, solo verifica).
-- Aprobación: `--approve` equivale a `approved: true` del MCP y exige `--publish-target`; el nombre del artefacto va en las entradas con la clave `name_input` de cada capacidad.
-- Detección: `adeva --version` solo prueba que el binario existe. Propuesta: `adeva capabilities --json`, que liste las capacidades disponibles para la cuenta y su plan; el agente invoca solo las listadas.
+- `<suite>`: `qa`, `dev`, `devsecops` · `<capability>`: the name after the dot (`user-story`, `impact-analysis`…).
+- `--input`: the same inputs (`inputs`) that the equivalent MCP tool receives.
+- Expected `--json` output: `{ "status": "draft|approved|error", "files": ["<paths>"], "handoff": "<instructions for the agent>", "score": <optional> }`.
+- An exit code other than 0 = error; the agent reports it and does not continue.
+- Proposal for the ADEVA CLI team: that the CLI writes the files itself and lists them in `files`, or that it returns `content_to_persist` + `output_path` like the MCP. In both cases the agent applies the persistence protocol (in the first one, it only verifies).
+- Approval: `--approve` is equivalent to the MCP's `approved: true` and requires `--publish-target`; the artifact's name goes in the inputs under each capability's `name_input` key.
+- Detection: `adeva --version` only proves that the binary exists. Proposal: `adeva capabilities --json`, listing the capabilities available for the account and its plan; the agent invokes only the listed ones.
 
-Cuando ese modo exista, basta con ajustar `providers.adeva-cli` (`status: "disponible"` y `detect`) y el campo `cli` de cada capacidad en `adeva-capabilities.json`.
+When that mode exists, it is enough to adjust `providers.adeva-cli` (`status: "available"` and `detect`) and the `cli` field of each capability in `adeva-capabilities.json`.

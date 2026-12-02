@@ -1,46 +1,43 @@
-# Revisión de QA — [SPEC-NNN] <Título>
+# [QA review — in the artifact language] — [SPEC-NNN] <title>
 
-**Rol:** QA Engineer
-**Documento evaluado:** [spec.md](spec.md)
-**Fecha:** <AAAA-MM-DD>
-**Casos de prueba ADEVA (borrador):** <ruta en proposals/test-cases/ o N/A>
+**[Role — in the artifact language]:** QA Engineer
+**[Document reviewed — in the artifact language]:** [spec.md](spec.md)
+**[Date — in the artifact language]:** <YYYY-MM-DD>
+**[ADEVA test cases (draft) — in the artifact language]:** <path in .adeva/proposals/test-cases/ or N/A>
 
-> Solo se detecta, no se resuelve. Las correcciones se hacen en `spec.md` después de esta revisión.
-
-## Contrato observable
-| Punto | Resuelto en | Estado |
+## [Observable contract — in the artifact language]
+| [Item — in the artifact language] | [Resolved in — in the artifact language] | [Status — in the artifact language] |
 | :--- | :--- | :---: |
-| Resultado (forma y precisión) | <RF-XX / suposición / hallazgo> | ☐ |
-| Errores y mensajes | <...> | ☐ |
-| Orden de validación o de reglas | <...> | ☐ |
-| Precisión y redondeo | <...> | ☐ |
-| Límites mínimo y máximo de cada dato | <...> | ☐ |
-| Formatos, mayúsculas y tipos admitidos | <...> | ☐ |
+| [Result (form and precision) — in the artifact language] | <RF-XX / assumption / finding> | ☐ |
+| [Errors and messages — in the artifact language] | <...> | ☐ |
+| [Order of validations or rules — in the artifact language] | <...> | ☐ |
+| [Precision and rounding — in the artifact language] | <...> | ☐ |
+| [Minimum and maximum limits of each data item — in the artifact language] | <...> | ☐ |
+| [Accepted formats, letter case and types — in the artifact language] | <...> | ☐ |
 
-## 1. Ambigüedades
-- **A-01 (<Tema>, RF-XX):** <Término vago o umbral indefinido>
+## 1. [Ambiguities — in the artifact language]
+- **A-01 (<topic>, RF-XX):** <vague term or undefined threshold>
 
-## 2. Contradicciones
-- **C-01 (RF-XX vs RF-YY):** <Descripción del conflicto>
+## 2. [Contradictions — in the artifact language]
+- **C-01 (RF-XX vs RF-YY):** <description of the conflict>
 
-## 3. Casos límite ausentes
-- **CL-01 (Concurrencia):** <...>
-- **CL-02 (Datos límite):** <vacíos, ceros, caracteres especiales, listas vacías>
-- **CL-03 (Relaciones huérfanas):** <...>
+## 3. [Missing edge cases — in the artifact language]
+- **CL-01 ([Concurrency — in the artifact language]):** <...>
+- **CL-02 ([Boundary data — in the artifact language]):** <empty values, zeros, special characters, empty lists>
+- **CL-03 ([Orphan relationships — in the artifact language]):** <...>
 
-## 4. Requisitos no comprobables
-<!-- RF o SC que no pudieron convertirse en un caso de prueba ADEVA, y todo término sin límite ("sin tope", "ilimitado", "cualquier valor"). -->
-- **NC-01 (RF-XX):** <Por qué no es comprobable>
+## 4. [Untestable requirements — in the artifact language]
+- **NC-01 (RF-XX):** <why it is not testable>
 
-## 5. Conflictos con la constitución
-- **CC-01 (<Principio>):** <Descripción>
+## 5. [Conflicts with the constitution — in the artifact language]
+- **CC-01 (<principle>):** <description>
 
-## Resolución
-| Hallazgo | Decisión del usuario | Reflejado en spec |
+## [Resolution — in the artifact language]
+| [Finding — in the artifact language] | [User decision — in the artifact language] | [Reflected in spec — in the artifact language] |
 | :--- | :--- | :---: |
 | A-01 | <...> | ☐ |
 
-## Borrador de casos tras la resolución
-| RF / SC nuevo o modificado | Caso agregado o ajustado |
+## [Test-case draft after the resolution — in the artifact language]
+| [New or modified RF / SC — in the artifact language] | [Case added or adjusted — in the artifact language] |
 | :--- | :--- |
 | <RF-XX> | <TC-XX> |

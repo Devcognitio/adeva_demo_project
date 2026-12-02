@@ -8,6 +8,6 @@ Constitución: [../.adeva/memory/constitution.md](../.adeva/memory/constitution.
 
 | ID | Título | Work item | Fase actual | Estado | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [SPEC-001](001-validar-registro-usuarios/spec.md) | Validación del registro de usuarios | N/A | 4. Plan | Aprobada | 2026-11-25 |
+| [SPEC-001](001-validar-registro-usuarios/spec.md) | Validación del registro de usuarios | N/A | 4. Plan | approved | 2026-12-02 |
 
-**Estados:** Borrador · En QA · Aprobada · En implementación · Cumplida · Cumplida con limitaciones · Parcial · No cumplida · Suspendida
+**Estados (tokens canónicos):** draft · in-qa · approved · in-implementation · met · met-with-limitations · partial · not-met · suspended

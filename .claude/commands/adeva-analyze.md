@@ -1,37 +1,41 @@
 ---
-description: "ADEVA SDD fase 5b: análisis de consistencia entre spec, plan y tareas. Solo lectura."
-argument-hint: "[foco opcional]"
+description: "ADEVA SDD phase 5b: consistency analysis across spec, plan and tasks. Read-only."
+argument-hint: "[optional focus]"
 ---
 
 # /adeva-analyze
 
-Entrada del usuario: $ARGUMENTS
+User input: $ARGUMENTS
 
-## Reglas
-- **Solo lectura**: no modifiques ningún archivo. Ofrece las correcciones y espera aprobación.
-- Un conflicto con la constitución es siempre **CRITICAL** y bloquea `/adeva-implement`.
-- Máximo 50 hallazgos; agrupa el resto en un resumen.
+## Language
+- Always reply in the language of the user's latest message, even though these instructions are in English. Keep code, identifiers and proper nouns as they are.
+- Write artifacts in the artifact language and keep canonical tokens verbatim in English (see *Language* and *Canonical tokens* in `.adeva/adeva-tools.md`).
 
-## Pasos
-1. Verifica los prerrequisitos:
+## Rules
+- **Read-only**: do not modify any file. Offer the fixes and wait for approval.
+- A conflict with the constitution is always **CRITICAL** and blocks `/adeva-implement`.
+- At most 50 findings; group the rest in a summary.
+
+## Steps
+1. Check the prerequisites:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .adeva/scripts/powershell/check-prerequisites.ps1 -Require "tasks" -Json
    ```
    ```bash
    bash .adeva/scripts/bash/check-prerequisites.sh --require "tasks" --json
    ```
-   Usa la variante de tu sistema operativo: PowerShell en Windows, bash en macOS o Linux.
-2. Lee constitución, `spec.md`, `qa-review.md`, `plan.md` y `tasks.md`.
-3. Detecta:
-   - **Duplicación:** requisitos casi idénticos.
-   - **Ambigüedad:** adjetivos sin métrica (rápido, seguro, intuitivo), marcadores sin resolver.
-   - **Subespecificación:** RF sin resultado medible, tareas que referencian componentes no definidos.
-   - **Constitución:** violaciones de cualquier principio o puerta de calidad.
-   - **Cobertura:** RF sin tarea, tareas sin RF, RF sin prueba prevista en el plan, SC sin forma de medirse, valores de SC o casos límite sin tarea de prueba, "Hecho cuando" de pruebas que asume que todo falla cuando una tarea previa ya lo cumple, y promesas de exactitud o rangos abiertos sin prueba diferencial o por propiedades.
-   - **Inconsistencia:** terminología distinta para lo mismo, orden de tareas que contradice dependencias.
-4. Asigna severidad: CRITICAL, HIGH, MEDIUM o LOW.
-5. Reporta en el chat:
-   - Tabla `ID | Categoría | Severidad | Ubicación | Resumen | Recomendación`.
-   - Tabla de cobertura `RF | ¿Tiene tarea? | IDs de tarea | ¿Tiene prueba?`.
-   - Métricas: total de RF, total de tareas, % de cobertura, conteo por severidad.
-6. Si hay CRITICAL, recomienda corregir antes de implementar. Pregunta si deseas que proponga las ediciones concretas.
+   Use the variant for your operating system: PowerShell on Windows, bash on macOS or Linux.
+2. Read the constitution, `spec.md`, `qa-review.md`, `plan.md` and `tasks.md`.
+3. Detect:
+   - **Duplication:** near-identical requirements.
+   - **Ambiguity:** adjectives without a metric (fast, secure, intuitive), unresolved markers.
+   - **Underspecification:** RFs without a measurable outcome, tasks that reference undefined components.
+   - **Constitution:** violations of any principle or quality gate.
+   - **Coverage:** RFs without a task, tasks without an RF, RFs without a test planned in the plan, SCs with no way to be measured, SC values or edge cases without a test task, test "Done when" conditions that assume everything fails when an earlier task already satisfies it, and promises of exactness or open-ended ranges without a differential or property-based test.
+   - **Inconsistency:** different terminology for the same thing, task order that contradicts dependencies.
+4. Assign a severity: CRITICAL, HIGH, MEDIUM or LOW.
+5. Report in the chat:
+   - Table `ID | Category | Severity | Location | Summary | Recommendation`.
+   - Coverage table `RF | Has a task? | Task IDs | Has a test?`.
+   - Metrics: total RFs, total tasks, % coverage, count per severity.
+6. If there are CRITICAL findings, recommend fixing them before implementing. Ask whether the user wants you to propose the concrete edits.

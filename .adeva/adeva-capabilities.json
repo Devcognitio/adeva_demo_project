@@ -1,22 +1,22 @@
 {
-  "_comment": "Catálogo de capacidades ADEVA. Lo mantiene el kit y se reemplaza al reinstalar o actualizar: no lo edites en el proyecto (la configuración del proyecto va en adeva-tools.json). Los comandos piden capacidades (qa.user-story, dev.impact-analysis, ...); este archivo dice qué herramienta las resuelve y con qué entradas. Los nombres y parámetros están alineados con los servidores adeva-mcp-qa, adeva-mcp-dev y adeva-mcp-devsecops. name_input = entrada que recibe el nombre corto de la spec (NNN-nombre). manual_mode: 'equivalent' (sin la suite, el agente produce el equivalente) o 'none' (sin la suite no se ejecuta: se registra como no ejecutada con su motivo y no bloquea). Ver .adeva/adeva-tools.md.",
-  "version": "2.1.0",
+  "_comment": "ADEVA capability catalog. The kit maintains it and replaces it on every reinstall or update: do not edit it in the project (the project's configuration goes in adeva-tools.json). Commands ask for capabilities (qa.user-story, dev.impact-analysis, ...); this file says which tool resolves them and with which inputs. Names and parameters are aligned with the adeva-mcp-qa, adeva-mcp-dev and adeva-mcp-devsecops servers. name_input = the input that receives the spec's short name (NNN-name). manual_mode: 'equivalent' (without the suite, the agent produces the equivalent) or 'none' (without the suite it is not run: it is recorded as 'not-run: <reason>' and does not block). provider status: 'available' or 'pending'. See .adeva/adeva-tools.md.",
+  "version": "2.3.0",
   "providers": {
     "adeva-cli": {
-      "status": "pendiente",
+      "status": "pending",
       "executable": "adeva",
       "detect": "adeva capabilities --json",
       "invoke": "adeva {suite} {capability} --project-root . --lang {language} --input {input_file} --json",
-      "notes": "Modo de capacidades por línea de comandos de ADEVA CLI, para que otros agentes lo usen como proveedor. Pendiente: con status distinto de 'disponible' se omite. Dentro de ADEVA CLI las capacidades se resuelven por 'mcp'."
+      "notes": "ADEVA CLI's command-line capability mode, so that other agents can use it as a provider. Pending: with a status other than 'available' it is skipped. Inside ADEVA CLI, capabilities are resolved through 'mcp'."
     },
     "mcp": {
-      "status": "disponible",
+      "status": "available",
       "persistence": "agent",
-      "notes": "Herramientas MCP de Adeva conectadas en el agente. La herramienta se busca entre las del servidor de la suite (ver suites.*.server_hints). Pasar siempre project_root y preferred_language. Devuelven el contenido o un handoff y el agente escribe y verifica el archivo (Protocolo de persistencia en adeva-tools.md)."
+      "notes": "Adeva MCP tools connected in the agent. The tool is looked up among those of the suite's server (see suites.*.server_hints). Always pass project_root and preferred_language (the artifact language). They return the content or a handoff, and the agent writes and verifies the file (persistence protocol in adeva-tools.md)."
     },
     "manual": {
-      "status": "disponible",
-      "notes": "Sin proveedor: si la capacidad tiene manual_mode 'equivalent', el agente produce el artefacto equivalente con la misma plantilla y ruta. Si es 'none', no se simula: se registra como 'no ejecutada: <motivo>' (normalmente 'no incluida en el plan') y no bloquea ninguna fase ni el veredicto."
+      "status": "available",
+      "notes": "No provider: if the capability has manual_mode 'equivalent', the agent produces the equivalent artifact with the same template and path. If it is 'none', it is not simulated: it is recorded as 'not-run: <reason>' (usually 'not-run: not-in-plan') and it blocks no phase and not the verdict."
     }
   },
   "suites": {
@@ -57,7 +57,7 @@
   },
   "capabilities": {
     "qa.system-context": {
-      "description": "Contexto del sistema: stack, dominio, reglas de negocio, integraciones.",
+      "description": "System context: stack, domain, business rules, integrations.",
       "used_by": [
         "adeva-constitution"
       ],
@@ -77,18 +77,18 @@
         "business_rules",
         "final_system_context_markdown"
       ],
-      "mcp": "adeva-system-context",
+      "mcp": "adeva-qa-system-context",
       "cli": "adeva qa system-context"
     },
     "qa.user-story": {
-      "description": "Historia de usuario desde la spec; borrador y versión aprobada publicable.",
+      "description": "User story from the spec; draft and publishable approved version.",
       "used_by": [
         "adeva-specify",
         "adeva-qa",
         "adeva-change"
       ],
       "requires": [],
-      "produces": "approved/user-story/",
+      "produces": ".adeva/approved/user-story/",
       "manual_mode": "equivalent",
       "name_input": "story_name",
       "inputs": [
@@ -104,10 +104,11 @@
         "publish_reference"
       ],
       "mcp": "adeva-user-story",
-      "cli": "adeva qa user-story"
+      "cli": "adeva qa user-story",
+      "notes": "The approved response carries publish_instructions (by artifact role, in the tracker's terms); publish through the tracker connection configured for the project (MCP, API or CLI)."
     },
     "qa.test-case": {
-      "description": "Casos de prueba trazados a la historia aprobada. El agente redacta el borrador (draft_test_case_markdown) y el servidor lo valida y persiste.",
+      "description": "Test cases traced to the approved story. The agent writes the draft (draft_test_case_markdown) and the server validates and persists it.",
       "used_by": [
         "adeva-qa",
         "adeva-validate"
@@ -115,7 +116,7 @@
       "requires": [
         "qa.user-story"
       ],
-      "produces": "approved/test-cases/",
+      "produces": ".adeva/approved/test-cases/",
       "manual_mode": "equivalent",
       "name_input": "work_item_id",
       "inputs": [
@@ -128,21 +129,22 @@
         "final_test_case_markdown",
         "approved",
         "publish_target",
-        "publish_reference"
+        "publish_reference",
+        "approved_user_story_markdown"
       ],
-      "notes": "El servidor nombra el archivo con work_item_id (o requirement; desde la corrección de adeva-mcp-qa también acepta user_story_id como alias); sin ninguno cae en proposals/test-cases/test-cases.md. Sin borrador, devuelve la plantilla y reglas: coverage_type (happy_path | edge_cases | negative | full) fija el foco de los casos y user_story_file la historia que el agente debe leer. El borrador lo redacta el agente y lo envía en draft_test_case_markdown.",
+      "notes": "The server names the file with work_item_id (or requirement; since the adeva-mcp-qa fix it also accepts user_story_id as an alias); without any of them it falls into .adeva/proposals/test-cases/test-cases.md. Without a draft, it returns the template and rules: coverage_type (happy_path | edge_cases | negative | full) sets the focus of the cases and user_story_file the story the agent must read. The agent writes the draft and sends it in draft_test_case_markdown. The approved response carries publish_instructions (by artifact role, in the tracker's terms); publish through the tracker connection configured for the project (MCP, API or CLI).",
       "mcp": "adeva-test-case",
       "cli": "adeva qa test-case"
     },
     "qa.test-data": {
-      "description": "Datos de prueba y utilidades de BD con aprobación manual.",
+      "description": "Test data and DB utilities with manual approval.",
       "used_by": [
         "adeva-tasks"
       ],
       "requires": [
         "qa.system-context"
       ],
-      "produces": "approved/test-data/",
+      "produces": ".adeva/approved/test-data/",
       "manual_mode": "equivalent",
       "inputs": [
         "schema_name",
@@ -150,13 +152,17 @@
         "final_test_data_markdown",
         "approved",
         "approval_mode",
-        "command"
+        "command",
+        "approved_test_data_markdown",
+        "publish_target",
+        "work_item_id"
       ],
       "mcp": "adeva-test-data",
-      "cli": "adeva qa test-data"
+      "cli": "adeva qa test-data",
+      "notes": "Inventory of inserted rows in .adeva/inventory/test-data/. publish_target is optional on approval (default solo-local); the tracker gets a summary only (never rows, values or IDs)."
     },
     "qa.code-review": {
-      "description": "Code review shift-left trazado a historia y casos, con puntaje X/100.",
+      "description": "Shift-left code review traced to the story and cases, with an X/100 score.",
       "used_by": [
         "adeva-validate"
       ],
@@ -164,46 +170,51 @@
         "qa.user-story",
         "qa.test-case"
       ],
-      "produces": "code-reviews/{work_item_id}-review.md",
+      "produces": ".adeva/approved/code-review/{work_item_id}-review.md",
       "manual_mode": "equivalent",
       "name_input": "work_item_id",
       "inputs": [
         "work_item_id",
-        "final_code_review_markdown"
+        "final_code_review_markdown",
+        "approved_user_story_markdown",
+        "approved_test_case_markdown",
+        "mode"
       ],
-      "notes": "El servidor delega la revisión al agente (mode: delegated_to_user_agent_llm): el revisor independiente lee el código, la historia y los casos aprobados, y devuelve el informe en final_code_review_markdown.",
+      "notes": "The server delegates the review to the agent (mode: delegated_to_user_agent_llm): the independent reviewer reads the code, the story and the approved cases, and returns the report in final_code_review_markdown.",
       "mcp": "adeva-code-review",
       "cli": "adeva qa code-review"
     },
     "qa.non-functional": {
-      "description": "Propuesta de pruebas de rendimiento y carga.",
+      "description": "Performance and load test proposal.",
       "used_by": [
         "adeva-validate"
       ],
       "requires": [
         "qa.code-review"
       ],
-      "produces": "approved/performance/",
+      "produces": ".adeva/approved/performance/",
       "manual_mode": "equivalent",
       "name_input": "work_item_id",
       "inputs": [
         "work_item_id",
-        "code_review_markdown",
-        "final_non_functional_markdown"
+        "approved_code_review_markdown",
+        "final_non_functional_markdown",
+        "phase",
+        "approved_user_story_markdown"
       ],
-      "notes": "Requisito del servidor: code_review_markdown = contenido completo de code-reviews/{work_item_id}-review.md con el veredicto '✔ Approved with recommendations'. Sin él responde blocked_missing_code_review_approval.",
+      "notes": "Server requirement: approved_code_review_markdown = the full content of .adeva/approved/code-review/{work_item_id}-review.md, exactly as it is on disk (with its adeva_approval front matter), with the verdict '✔ Approved with recommendations'. Without it, it answers blocked_missing_prerequisite; if the file was edited after approval, blocked_invalid_approval.",
       "mcp": "adeva-non-functional",
       "cli": "adeva qa non-functional"
     },
     "qa.api-testing": {
-      "description": "Pruebas funcionales de API con curl directo.",
+      "description": "API functional tests with direct curl.",
       "used_by": [
         "adeva-implement"
       ],
       "requires": [
         "qa.test-case"
       ],
-      "produces": "reporte de pruebas API",
+      "produces": ".adeva/approved/api-testing/",
       "manual_mode": "equivalent",
       "name_input": "work_item_id",
       "inputs": [
@@ -211,53 +222,69 @@
         "api_base_url",
         "endpoints",
         "final_api_testing_markdown",
-        "curl_execution_output"
+        "curl_execution_output",
+        "mode",
+        "approved_api_test_plan_markdown",
+        "exported_files",
+        "publish_target"
       ],
       "mcp": "adeva-api-testing",
-      "cli": "adeva qa api-testing"
+      "cli": "adeva qa api-testing",
+      "notes": "mode execute (default) | export | execute_and_export; the export ships adeva/scrub_evidence.py and CI redacts credentials before archiving. publish_target is optional on approval (default solo-local); follow publish_instructions."
     },
     "qa.functional-automation": {
-      "description": "Pruebas E2E web con Playwright vía MCP.",
+      "description": "Web E2E tests with Playwright through MCP.",
       "used_by": [
         "adeva-implement"
       ],
       "requires": [
         "qa.test-case"
       ],
-      "produces": "approved/automation/",
+      "produces": ".adeva/approved/automation/",
       "manual_mode": "none",
       "name_input": "work_item_id",
       "inputs": [
         "work_item_id",
         "final_automation_markdown",
-        "playwright_execution_output"
+        "playwright_execution_output",
+        "approved_code_review_markdown",
+        "mode",
+        "approved_automation_plan_markdown",
+        "heal_proposal_markdown",
+        "final_automation_report_markdown",
+        "heal_events",
+        "exported_files"
       ],
       "mcp": "adeva-functional-automation",
-      "cli": "adeva qa functional-automation"
+      "cli": "adeva qa functional-automation",
+      "notes": "mode execute (default) | export | execute_and_export. Plans have typed steps (# | Type | Action | Target | Value | Expected); a credential Value is secret:NAME (Playwright MCP --secrets types it). Report with the | ID | Result | table (PASS · HEALED · FAIL · BLOCKED · NOT EXECUTED); in-run heals go in heal_events with the signed approved plan, and the response returns the heal log and the heal proposal DRAFT in extra_files_to_persist. heal_proposal_markdown amends the plan outside a run (only action targets). A report with a literal credential is rejected (blocked_secret_in_evidence)."
     },
     "qa.mobile-functional": {
-      "description": "Pruebas funcionales móviles con Maestro.",
+      "description": "Mobile functional tests with Maestro.",
       "used_by": [
         "adeva-implement"
       ],
       "requires": [
         "qa.system-context"
       ],
-      "produces": "propuesta de pruebas móviles",
+      "produces": ".adeva/approved/automation/mobile/",
       "manual_mode": "none",
       "inputs": [
-        "feature"
+        "feature",
+        "work_item_id",
+        "final_mobile_functional_markdown"
       ],
       "mcp": "adeva-mobile-functional",
-      "cli": "adeva qa mobile-functional"
+      "cli": "adeva qa mobile-functional",
+      "notes": "Secrets only from the environment (-e NAME=\"$NAME\"); a literal secret is rejected (blocked_secret_in_evidence). Maestro writes -e values to commands.json and logs/maestro.log: keep --test-output-dir outside the repo and scrub or delete it before archiving."
     },
     "dev.impact-analysis": {
-      "description": "Radio de impacto, riesgo de regresión y huecos de cobertura de un cambio.",
+      "description": "Blast radius, regression risk and coverage gaps of a change.",
       "used_by": [
         "adeva-change"
       ],
       "requires": [],
-      "produces": "reports/adeva-impact-analysis/",
+      "produces": ".adeva/reports/adeva-impact-analysis/",
       "manual_mode": "equivalent",
       "name_input": "report_id",
       "inputs": [
@@ -267,17 +294,17 @@
         "module_tree",
         "report_id"
       ],
-      "notes": "Handoff: el servidor entrega la metodología y el agente rastrea dependencias en el repo y escribe el reporte en target_output_path.",
+      "notes": "Handoff: the server delivers the methodology, and the agent traces dependencies in the repo and writes the report at target_output_path.",
       "mcp": "adeva-impact-analysis",
       "cli": "adeva dev impact-analysis"
     },
     "dev.test-generator": {
-      "description": "Propone pruebas para código existente (unitarias, integración, casos límite).",
+      "description": "Proposes tests for existing code (unit, integration, edge cases).",
       "used_by": [
         "adeva-implement"
       ],
       "requires": [],
-      "produces": "reports/adeva-test-generator/",
+      "produces": ".adeva/reports/adeva-test-generator/",
       "manual_mode": "equivalent",
       "name_input": "report_id",
       "inputs": [
@@ -288,17 +315,17 @@
         "case_types",
         "report_id"
       ],
-      "notes": "Solo para ampliar cobertura de código que ya existe. No reemplaza el test-first de la tarea.",
+      "notes": "Only to extend the coverage of code that already exists. It does not replace the task's test-first.",
       "mcp": "adeva-test-generator",
       "cli": "adeva dev test-generator"
     },
     "dev.pr-review": {
-      "description": "Revisión de un PR o diff (calidad, bugs, mantenibilidad).",
+      "description": "Review of a PR or diff (quality, bugs, maintainability).",
       "used_by": [
         "adeva-validate"
       ],
       "requires": [],
-      "produces": "reports/adeva-pr-review/",
+      "produces": ".adeva/reports/adeva-pr-review/",
       "manual_mode": "equivalent",
       "name_input": "report_id",
       "inputs": [
@@ -309,17 +336,17 @@
         "commit_messages",
         "report_id"
       ],
-      "notes": "Alternativa a qa.code-review cuando la suite QA no está disponible; el revisor independiente igual asigna el puntaje X/100 trazado a RF y casos.",
+      "notes": "Alternative to qa.code-review when the QA suite is not available; the independent reviewer still assigns the X/100 score traced to RFs and cases.",
       "mcp": "adeva-pr-review",
       "cli": "adeva dev pr-review"
     },
     "devsecops.secret-scanning": {
-      "description": "Patrones para detectar secretos hardcodeados; el agente recorre el código.",
+      "description": "Patterns to detect hardcoded secrets; the agent walks through the code.",
       "used_by": [
         "adeva-validate"
       ],
       "requires": [],
-      "produces": "adeva-reports/secret-scanning-{timestamp}.md",
+      "produces": ".adeva/reports/secret-scanning/secret-scanning-{timestamp}.md",
       "manual_mode": "none",
       "inputs": [
         "target_path"
@@ -328,12 +355,12 @@
       "cli": "adeva devsecops secret-scanning"
     },
     "devsecops.sast-llm": {
-      "description": "SAST de integraciones con LLM (OWASP LLM Top 10). Solo si el código construye prompts, orquesta agentes o expone tools a un LLM.",
+      "description": "SAST of LLM integrations (OWASP LLM Top 10). Only if the code builds prompts, orchestrates agents or exposes tools to an LLM.",
       "used_by": [
         "adeva-validate"
       ],
       "requires": [],
-      "produces": "adeva-reports/sast-llm-{timestamp}.md",
+      "produces": ".adeva/reports/sast-llm/sast-llm-{timestamp}.md",
       "manual_mode": "none",
       "inputs": [
         "file_path",
@@ -344,21 +371,21 @@
       "cli": "adeva devsecops sast-llm"
     },
     "devsecops.security-gate": {
-      "description": "Política APPROVE / WARN / BLOCK que consolida secret-scanning y sast-llm (modo application).",
+      "description": "APPROVE / WARN / BLOCK policy that consolidates secret-scanning and sast-llm (application mode).",
       "used_by": [
         "adeva-validate"
       ],
       "requires": [
         "devsecops.secret-scanning"
       ],
-      "produces": "adeva-reports/security-gate-{timestamp}.md",
+      "produces": ".adeva/reports/security-gate/security-gate-{timestamp}.md",
       "manual_mode": "none",
       "inputs": [
         "mode",
         "application_path",
         "pipeline_reports_json"
       ],
-      "notes": "BLOCK cuenta como hallazgo Crítico en el criterio de salida de adeva-validate; WARN como Medio.",
+      "notes": "BLOCK counts as a Critical finding in the exit criterion of adeva-validate; WARN as Medium.",
       "mcp": "security_gate",
       "cli": "adeva devsecops security-gate"
     }

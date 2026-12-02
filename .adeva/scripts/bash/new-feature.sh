@@ -9,10 +9,10 @@ while [ $# -gt 0 ]; do
         --work-item) work_item="$2"; shift 2 ;;
         --number) number="$2"; shift 2 ;;
         --json) json=1; shift ;;
-        *) fail "Opcion desconocida: $1" ;;
+        *) fail "Unknown option: $1" ;;
     esac
 done
-[ -n "$name" ] || fail "Uso: new-feature.sh --name <nombre-corto> [--title <titulo>] [--work-item <id>] [--number N] [--json]"
+[ -n "$name" ] || fail "Usage: new-feature.sh --name <short-name> [--title <title>] [--work-item <id>] [--number N] [--json]"
 [ -n "$title" ] || title="$name"
 
 root="$(adeva_root)"
@@ -20,7 +20,7 @@ specs_dir="$root/specs"
 mkdir -p "$specs_dir"
 
 slug="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')"
-[ -n "$slug" ] || fail "El nombre corto no contiene caracteres validos (a-z, 0-9)."
+[ -n "$slug" ] || fail "The short name contains no valid characters (a-z, 0-9)."
 
 if [ "$number" -le 0 ]; then
     max=0
@@ -35,7 +35,7 @@ fi
 id="$(printf '%03d' "$number")"
 feature="$id-$slug"
 feature_dir="$specs_dir/$feature"
-[ ! -e "$feature_dir" ] || fail "Ya existe la spec $feature."
+[ ! -e "$feature_dir" ] || fail "The spec $feature already exists."
 mkdir -p "$feature_dir"
 
 today="$(date +%Y-%m-%d)"
@@ -43,12 +43,12 @@ spec_file="$feature_dir/spec.md"
 cp "$root/.adeva/templates/spec.md" "$spec_file"
 replace_heading "$spec_file" "[SPEC-$id] $title"
 wi_escaped="$(printf '%s' "$work_item" | sed 's/[&\\/]/\\&/g')"
-sed -e "s/<ID en Jira \/ Azure DevOps \/ GitHub o N\/A>/$wi_escaped/" \
-    -e "s/| \*\*Creada\*\* | <AAAA-MM-DD> |/| **Creada** | $today |/" "$spec_file" > "$spec_file.tmp" && mv "$spec_file.tmp" "$spec_file"
+sed -e "s/<ID in Jira \/ Azure DevOps \/ GitHub or N\/A>/$wi_escaped/" \
+    -e "s/| \*\*Created\*\* | <YYYY-MM-DD> |/| **Created** | $today |/" "$spec_file" > "$spec_file.tmp" && mv "$spec_file.tmp" "$spec_file"
 
 registry="$specs_dir/README.md"
 if [ -f "$registry" ]; then
-    row="| [SPEC-$id]($feature/spec.md) | $title | $work_item | 2. Spec | Borrador | $today |"
+    row="| [SPEC-$id]($feature/spec.md) | $title | $work_item | 2. Spec | draft | $today |"
     ADEVA_ROW="$row" awk '
         !done && seen && $0 !~ /^\|/ { print ENVIRON["ADEVA_ROW"]; done = 1 }
         { print }

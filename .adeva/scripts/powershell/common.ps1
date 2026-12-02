@@ -8,7 +8,7 @@ function Get-AdevaRoot {
         if ($parent -eq $dir) { break }
         $dir = $parent
     }
-    throw 'No se encontro la carpeta .adeva. Ejecuta install.ps1 en el proyecto.'
+    throw 'The .adeva folder was not found. Run install.ps1 in the project.'
 }
 
 function Write-Utf8File([string]$Path, [string]$Content) {

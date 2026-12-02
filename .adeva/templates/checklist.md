@@ -1,22 +1,19 @@
-# Checklist de requisitos — [SPEC-NNN] <Dominio>
+# [Requirements checklist — in the artifact language] — [SPEC-NNN] <domain>
 
-**Propósito:** "tests unitarios" de la spec. Evalúa la calidad de los requisitos, no la implementación.
-**Fecha:** <AAAA-MM-DD>
+**[Purpose — in the artifact language]:** [the spec's "unit tests": they evaluate the quality of the requirements, not the implementation — in the artifact language]
+**[Date — in the artifact language]:** <YYYY-MM-DD>
 
-> Cada ítem es una pregunta sobre lo escrito. Prohibido empezar con "Verificar que el sistema..." o "Probar...".
-> Al menos el 80 % de los ítems referencia una sección de la spec. Solo el revisor marca las casillas.
+## [Completeness — in the artifact language]
+- [ ] CHK001 <Are the requirements for <scenario> defined?> [Gap] [Spec §4]
 
-## Completitud
-- [ ] CHK001 ¿Están definidos los requisitos para <escenario>? [Gap] [Spec §4]
+## [Clarity — in the artifact language]
+- [ ] CHK002 <Is "<vague term>" quantified with a measurable threshold?> [Clarity] [Spec §RF-02]
 
-## Claridad
-- [ ] CHK002 ¿Está cuantificado "<término vago>" con un umbral medible? [Clarity] [Spec §RF-02]
+## [Consistency — in the artifact language]
+- [ ] CHK003 <Are RF-XX and RF-YY consistent regarding <topic>?> [Consistency]
 
-## Consistencia
-- [ ] CHK003 ¿Son coherentes RF-XX y RF-YY respecto a <tema>? [Consistency]
+## [Scenario coverage — in the artifact language]
+- [ ] CHK004 <Are the error and recovery flows specified?> [Coverage] [Spec §6]
 
-## Cobertura de escenarios
-- [ ] CHK004 ¿Se especifican los flujos de error y recuperación? [Coverage] [Spec §6]
-
-## Medibilidad
-- [ ] CHK005 ¿Puede cada criterio SC verificarse objetivamente? [Measurability] [Spec §7]
+## [Measurability — in the artifact language]
+- [ ] CHK005 <Can each SC criterion be verified objectively?> [Measurability] [Spec §7]

@@ -10,7 +10,7 @@ adeva_root() {
         if [ -d "$dir/.adeva/memory" ]; then echo "$dir"; return 0; fi
         dir="$(dirname "$dir")"
     done
-    fail "No se encontro la carpeta .adeva. Ejecuta install.sh en el proyecto."
+    fail "The .adeva folder was not found. Run install.sh in the project."
 }
 
 json_escape() {

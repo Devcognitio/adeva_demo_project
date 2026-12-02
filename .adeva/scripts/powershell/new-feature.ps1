@@ -14,7 +14,7 @@ $specsDir = Join-Path $root 'specs'
 New-Item -ItemType Directory -Force $specsDir | Out-Null
 
 $slug = ($Name.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-')
-if (-not $slug) { throw 'El nombre corto no contiene caracteres validos (a-z, 0-9).' }
+if (-not $slug) { throw 'The short name contains no valid characters (a-z, 0-9).' }
 
 if ($Number -le 0) {
     $existing = Get-ChildItem $specsDir -Directory | Where-Object { $_.Name -match '^(\d{3})-' } |
@@ -25,21 +25,21 @@ if ($Number -le 0) {
 $id = '{0:D3}' -f $Number
 $feature = "$id-$slug"
 $featureDir = Join-Path $specsDir $feature
-if (Test-Path $featureDir) { throw "Ya existe la spec $feature." }
+if (Test-Path $featureDir) { throw "The spec $feature already exists." }
 New-Item -ItemType Directory $featureDir | Out-Null
 
 $today = Get-Date -Format 'yyyy-MM-dd'
 $spec = Read-Utf8File (Join-Path $root '.adeva\templates\spec.md')
 $heading = "[SPEC-$id] $Title"
 $spec = [regex]::Replace($spec, '\[SPEC-NNN\] <[^>]+>', { param($m) $heading })
-$spec = $spec.Replace('<ID en Jira / Azure DevOps / GitHub o N/A>', $WorkItem)
-$spec = $spec.Replace('| **Creada** | <AAAA-MM-DD> |', "| **Creada** | $today |")
+$spec = $spec.Replace('<ID in Jira / Azure DevOps / GitHub or N/A>', $WorkItem)
+$spec = $spec.Replace('| **Created** | <YYYY-MM-DD> |', "| **Created** | $today |")
 $specPath = Join-Path $featureDir 'spec.md'
 Write-Utf8File $specPath $spec
 
 $registry = Join-Path $specsDir 'README.md'
 if (Test-Path $registry) {
-    $row = "| [SPEC-$id]($feature/spec.md) | $Title | $WorkItem | 2. Spec | Borrador | $today |"
+    $row = "| [SPEC-$id]($feature/spec.md) | $Title | $WorkItem | 2. Spec | draft | $today |"
     $lines = New-Object Collections.Generic.List[string]
     $lines.AddRange([string[]]((Read-Utf8File $registry) -split "`r?`n"))
     $insertAt = $lines.FindIndex([Predicate[string]]{ param($l) $l.StartsWith('| :---') }) + 1

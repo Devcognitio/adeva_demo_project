@@ -1,21 +1,19 @@
-# Control de cambios — [SPEC-NNN] <Título>
+# [Change control — in the artifact language] — [SPEC-NNN] <title>
 
-> Ante un cambio de alcance no se toca código: primero se actualiza la spec, se muestra el diff y se espera la aprobación. Después se actualizan en cascada `plan.md` y `tasks.md`.
+## CAMBIO-001 — <title of the change>
+- **[Date — in the artifact language]:** <YYYY-MM-DD>
+- **[Requested by — in the artifact language]:** <name>
+- **[Reason — in the artifact language]:** <why it arises>
+- **[Status — in the artifact language]:** <proposed · approved · rejected>
 
-## CAMBIO-001 — <Título del cambio>
-- **Fecha:** <AAAA-MM-DD>
-- **Solicitado por:** <Nombre>
-- **Motivo:** <Por qué surge>
-- **Estado:** <Propuesto · Aprobado · Rechazado>
-
-**Diff en `spec.md`:**
+**[Diff on `spec.md` — in the artifact language]:**
 ```diff
-+ - **RF-XX (Event-driven):** Cuando ..., el sistema debe ...
++ - **RF-XX (Event-driven):** <When ..., the system shall ...>
 ```
 
-**Impacto:**
-- `plan.md`: <secciones afectadas>
-- `tasks.md`: <tareas nuevas, modificadas o invalidadas>
-- Artefactos ADEVA: <historia de usuario y casos de prueba a regenerar>
-- Análisis de impacto en el código: <reporte de `dev.impact-analysis` (`reports/adeva-impact-analysis/...`) o rastreo manual de dependencias; N/A si aún no hay código>
-- Regresiones esperadas: <módulos y pruebas en riesgo>
+**[Impact — in the artifact language]:**
+- `plan.md`: <affected sections>
+- `tasks.md`: <new, modified or invalidated tasks>
+- [ADEVA artifacts — in the artifact language]: <user story and test cases to regenerate>
+- [Impact analysis on the code — in the artifact language]: <report of `dev.impact-analysis` (`.adeva/reports/adeva-impact-analysis/...`) or manual dependency tracing; N/A if there is no code yet>
+- [Expected regressions — in the artifact language]: <modules and tests at risk>
